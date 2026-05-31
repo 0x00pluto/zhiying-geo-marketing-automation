@@ -86,7 +86,13 @@ next-env.d.ts
 .temp/
 tmp/
 temp/
+.drizzle-kit/
+.migration-sync-backup/
 
-# optional local tooling
-.tscache/
-*.local
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+.cursor/

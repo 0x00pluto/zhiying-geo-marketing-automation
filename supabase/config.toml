@@ -1,0 +1,8 @@
+# 本地 Supabase CLI 占位配置；link 远端项目后由 supabase link 写入 project_id。
+# 文档: docs/db-migrations.md
+
+project_id = "geo-app-local"
+
+[db]
+port = 54322
+major_version = 15
