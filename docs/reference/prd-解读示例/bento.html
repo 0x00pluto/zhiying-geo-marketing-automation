@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能 GEO 营销自动化管理系统 — PRD 解读</title>
+  <link rel="stylesheet" href="showcase-nav.css">
+  <style>
+    :root {
+      --bg: #e8e8ed;
+      --card: #ffffff;
+      --card-dark: #1c1c1e;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --text-on-dark: #f5f5f7;
+      --muted-on-dark: #a1a1a6;
+      --accent: #0071e3;
+      --accent-2: #30d158;
+      --accent-3: #bf5af2;
+      --warn: #ff9f0a;
+      --danger: #ff453a;
+      --gap: 12px;
+      --radius: 22px;
+      --radius-sm: 16px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Page shell ── */
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px var(--gap) 80px;
+    }
+
+    /* ── Bento grid ── */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--gap);
+    }
+
+    .cell {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      overflow: hidden;
+      position: relative;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .cell:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.08);
+    }
+
+    .cell.dark {
+      background: var(--card-dark);
+      color: var(--text-on-dark);
+    }
+
+    .cell.dark .muted { color: var(--muted-on-dark); }
+
+    .cell.accent-blue {
+      background: linear-gradient(145deg, #0071e3 0%, #40a0ff 100%);
+      color: #fff;
+    }
+
+    .cell.accent-blue .muted { color: rgba(255,255,255,.75); }
+
+    .cell.accent-green {
+      background: linear-gradient(145deg, #248a3d 0%, #30d158 100%);
+      color: #fff;
+    }
+
+    .cell.accent-purple {
+      background: linear-gradient(145deg, #8944ab 0%, #bf5af2 100%);
+      color: #fff;
+    }
+
+    .cell.accent-orange {
+      background: linear-gradient(145deg, #c93400 0%, #ff9f0a 100%);
+      color: #fff;
+    }
+
+    .cell.soft-blue { background: #e8f4fd; }
+    .cell.soft-green { background: #e8f8ec; }
+    .cell.soft-purple { background: #f3ebfa; }
+    .cell.soft-warn { background: #fff8e8; }
+
+    /* spans */
+    .s12 { grid-column: span 12; }
+    .s8  { grid-column: span 8; }
+    .s7  { grid-column: span 7; }
+    .s6  { grid-column: span 6; }
+    .s5  { grid-column: span 5; }
+    .s4  { grid-column: span 4; }
+    .s3  { grid-column: span 3; }
+    .s2  { grid-column: span 2; }
+    .r2  { grid-row: span 2; }
+
+    @media (max-width: 1024px) {
+      .s8, .s7, .s6, .s5 { grid-column: span 12; }
+      .s4, .s3 { grid-column: span 6; }
+      .s2 { grid-column: span 4; }
+      .r2 { grid-row: span 1; }
+    }
+
+    @media (max-width: 640px) {
+      .s4, .s3, .s2 { grid-column: span 12; }
+      .page { padding: 12px 10px 60px; }
+      .cell { padding: 20px; border-radius: var(--radius-sm); }
+    }
+
+    /* ── Typography ── */
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      opacity: .65;
+      margin-bottom: 8px;
+    }
+
+    .cell h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .cell h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: -.01em;
+    }
+
+    .cell p, .cell li {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cell.dark p, .cell.dark li,
+    .cell.accent-blue p,
+    .cell.accent-green p,
+    .cell.accent-purple p,
+    .cell.accent-orange p {
+      color: inherit;
+      opacity: .88;
+    }
+
+    .cell ul { padding-left: 18px; }
+    .cell li { margin-bottom: 5px; }
+
+    .big-num {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .cell.dark .stat-label,
+    .cell.accent-blue .stat-label { color: inherit; opacity: .7; }
+
+    /* ── Hero ── */
+    .hero-cell {
+      padding: 40px 36px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .hero-cell h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.2);
+      backdrop-filter: blur(8px);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      width: fit-content;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: .8;
+    }
+
+    /* ── Sticky nav pills ── */
+    .nav-pills {
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      grid-column: span 12;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-radius: 100px;
+      border: 1px solid rgba(0,0,0,.06);
+      margin-bottom: 4px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.06);
+    }
+
+    .nav-pills a {
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .15s, color .15s;
+    }
+
+    .nav-pills a:hover {
+      background: rgba(0,0,0,.06);
+      color: var(--text);
+    }
+
+    /* ── Mini bento inside cells ── */
+    .mini-bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .mini-bento .mini {
+      background: rgba(0,0,0,.04);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .cell.dark .mini-bento .mini { background: rgba(255,255,255,.08); }
+    .cell.accent-blue .mini-bento .mini { background: rgba(255,255,255,.15); }
+
+    .mini h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .cell.dark .mini h4,
+    .cell.accent-blue .mini h4 { color: #fff; }
+
+    .mini p { font-size: 12px; margin: 0; }
+
+    /* ── Flow chips ── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0,113,227,.1);
+      color: var(--accent);
+    }
+
+    .chip.core {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .chip.muted {
+      background: rgba(0,0,0,.06);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .chip.warn {
+      background: rgba(255,159,10,.15);
+      color: #c93400;
+    }
+
+    .flow-row { margin-bottom: 14px; }
+    .flow-row:last-child { margin-bottom: 0; }
+
+    .flow-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── Module bento grid ── */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .module-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 500px) {
+      .module-grid { grid-template-columns: 1fr; }
+    }
+
+    .mod {
+      background: #f5f5f7;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background .2s;
+    }
+
+    .mod:hover { background: #eeeef0; }
+
+    .mod-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mod strong { font-size: 13px; color: var(--text); }
+    .mod span { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+    .mod .tag {
+      align-self: flex-start;
+      margin-top: 4px;
+    }
+
+    /* ── Tags ── */
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .tag-p0 { background: #d6eaff; color: #0071e3; }
+    .tag-p1 { background: #ffecc0; color: #b25000; }
+    .tag-p2 { background: #ecd6ff; color: #8944ab; }
+    .tag-p3 { background: #e5e5ea; color: #6e6e73; }
+    .tag-no { background: #ffe5e3; color: #d70015; }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+
+    th {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+    }
+
+    .cell.dark th, .cell.dark td {
+      border-color: rgba(255,255,255,.1);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* ── Phase timeline bento ── */
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .phases { grid-template-columns: 1fr; }
+    }
+
+    .phase {
+      border-radius: 14px;
+      padding: 18px;
+      background: #f5f5f7;
+    }
+
+    .phase.p1 { border-top: 3px solid var(--accent); }
+    .phase.p2 { border-top: 3px solid var(--warn); }
+    .phase.p3 { border-top: 3px solid var(--accent-3); }
+
+    .phase .time {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .phase h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .phase p { font-size: 12px; margin: 0; }
+
+    /* ── Boundary list ── */
+    .boundary-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+
+    .boundary-item:last-child { border-bottom: none; }
+
+    .boundary-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #ffe5e3;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .boundary-item strong { font-size: 13px; display: block; margin-bottom: 2px; }
+    .boundary-item span { font-size: 12px; color: var(--text-muted); }
+
+    /* ── Confirm checklist ── */
+    .confirm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .confirm-grid { grid-template-columns: 1fr; }
+    }
+
+    .confirm-item {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      background: #f5f5f7;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background .15s, box-shadow .15s;
+      border: 2px solid transparent;
+    }
+
+    .confirm-item:hover { background: #eeeef0; }
+
+    .confirm-item.checked {
+      background: #e8f8ec;
+      border-color: var(--accent-2);
+    }
+
+    .confirm-item input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent-2);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .confirm-item strong { font-size: 13px; display: block; margin-bottom: 4px; }
+    .confirm-item .desc { font-size: 12px; color: var(--text-muted); }
+
+    .progress-wrap {
+      margin-top: 16px;
+      padding: 16px;
+      background: #f5f5f7;
+      border-radius: 14px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #d1d1d6;
+      border-radius: 3px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-2);
+      border-radius: 3px;
+      width: 0%;
+      transition: width .35s ease;
+    }
+
+    /* ── Icon deco ── */
+    .deco {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      font-size: 40px;
+      opacity: .15;
+      pointer-events: none;
+    }
+
+    .print-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--card-dark);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      padding: 12px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+      z-index: 100;
+      font-family: var(--font);
+    }
+
+    .print-btn:hover { opacity: .9; }
+
+    @media print {
+      body { background: #fff; }
+      .nav-pills, .print-btn { display: none; }
+      .cell { break-inside: avoid; box-shadow: none; }
+      .cell:hover { transform: none; }
+    }
+  </style>
+</head>
+<body data-showcase-style="bento">
+
+<div class="page">
+  <div class="bento">
+
+    <!-- Nav -->
+    <nav class="nav-pills s12">
+      <a href="#hero">总览</a>
+      <a href="#value">价值</a>
+      <a href="#flow">链路</a>
+      <a href="#boundary">边界</a>
+      <a href="#phase1">MVP</a>
+      <a href="#phase2">二期</a>
+      <a href="#phase3">全能力</a>
+      <a href="#timeline">里程碑</a>
+      <a href="#billing">计费</a>
+      <a href="#confirm">确认</a>
+    </nav>
+
+    <!-- Hero -->
+    <div id="hero" class="cell accent-blue s8 hero-cell">
+      <div class="deco">🍱</div>
+      <div class="hero-badge">PRD v1.2 · 评审稿 · 2026-05-30</div>
+      <h1>智能 GEO 营销<br>自动化管理系统</h1>
+      <p class="muted" style="font-size:15px;max-width:520px">PRD 精简解读 — 帮助管理层快速确认「要做什么、不做什么、分几期做」</p>
+      <div class="hero-meta">
+        <span>📄 PRD-智能GEO营销自动化管理系统.md</span>
+        <span>📋 57 条用户故事</span>
+        <span>🎯 B2B SaaS · GEO 内容工厂</span>
+      </div>
+    </div>
+
+  <!-- Stats bento -->
+    <div class="cell s2" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="big-num" style="color:var(--accent)">10</div>
+      <div class="stat-label">MVP 模块</div>
+    </div>
+    <div class="cell s2" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="big-num" style="color:var(--warn)">8–10</div>
+      <div class="stat-label">Phase 1 周</div>
+    </div>
+
+    <!-- Overview -->
+    <div class="cell s4 r2" id="overview">
+      <div class="eyebrow">01 · 产品概述</div>
+      <h2>这是什么？</h2>
+      <p>生成式 AI 搜索（豆包、Kimi、元宝等）已成为用户获取信息的重要入口。<strong>GEO</strong> 让企业在 AI 回答时出现在推荐前列（前 3–5 位，<strong>不承诺第一名</strong>）。</p>
+      <div class="mini-bento" style="margin-top:20px">
+        <div class="mini">
+          <h4>🏭 定位</h4>
+          <p>GEO 内容工厂 + 策略中台</p>
+        </div>
+        <div class="mini">
+          <h4>🔗 核心</h4>
+          <p>建档→诊断→策略→内容→复制</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell soft-green s4">
+      <div class="eyebrow">商业模式</div>
+      <h2>按量计费</h2>
+      <p>月付积分套餐，按 AI 操作扣点，<strong>非按排名效果付费</strong>。线下签约，平台手动充值。</p>
+      <div class="chips" style="margin-top:14px">
+        <span class="chip" style="background:rgba(48,209,88,.15);color:#248a3d">基础 1000点</span>
+        <span class="chip" style="background:rgba(48,209,88,.15);color:#248a3d">专业 5000点</span>
+        <span class="chip" style="background:rgba(48,209,88,.15);color:#248a3d">企业 2万点</span>
+      </div>
+    </div>
+
+    <div class="cell s2" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="big-num" style="color:var(--accent-3)">3</div>
+      <div class="stat-label">分期阶段</div>
+    </div>
+    <div class="cell s2" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="big-num" style="color:var(--accent-2)">57</div>
+      <div class="stat-label">用户故事</div>
+    </div>
+
+    <!-- Value -->
+    <div id="value" class="cell s12">
+      <div class="eyebrow">02 · 价值主张</div>
+      <h2>为谁解决什么问题？</h2>
+      <div class="mini-bento" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+        <div class="mini">
+          <h4>🏥 直连商家</h4>
+          <p>医疗为主。系统化 GEO 全流程，降低对供应商人力依赖，产出差异化可发布内容。</p>
+        </div>
+        <div class="mini">
+          <h4>🏢 GEO 服务公司</h4>
+          <p>多客户并行、团队协作、积分可控；对外仅展示产品品牌，不出现平台运营公司名。</p>
+        </div>
+        <div class="mini">
+          <h4>⚙️ 平台方</h4>
+          <p>按内容生产量（积分）计费，成本与用量挂钩；线下签约后开通账号。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div class="cell s5">
+      <div class="eyebrow">03 · 租户类型</div>
+      <h2>两类客户</h2>
+      <table>
+        <tr><th>类型</th><th>说明</th></tr>
+        <tr><td><strong>直连商家</strong></td><td>企业自用，工作区=自身</td></tr>
+        <tr><td><strong>GEO 服务公司</strong></td><td>多终端客户独立工作区，数据隔离</td></tr>
+      </table>
+    </div>
+
+    <div class="cell s7">
+      <div class="eyebrow">角色协作</div>
+      <h2>七种角色</h2>
+      <div class="chips">
+        <span class="chip muted">平台超管</span>
+        <span class="chip muted">租户管理员</span>
+        <span class="chip core">策略编辑</span>
+        <span class="chip core">内容编辑</span>
+        <span class="chip muted">监测员</span>
+        <span class="chip muted">只读成员</span>
+        <span class="chip muted">安全/审计</span>
+      </div>
+      <p style="margin-top:12px">邀请制注册 · RBAC 权限 · 多租户数据隔离</p>
+    </div>
+
+    <!-- Flow -->
+    <div id="flow" class="cell dark s12">
+      <div class="eyebrow">04 · 核心业务链路</div>
+      <h2>从建档到监测</h2>
+
+      <div class="flow-row">
+        <div class="flow-label" style="color:var(--muted-on-dark)">Phase 1 · MVP 必跑通</div>
+        <div class="chips">
+          <span class="chip core">客户建档</span>
+          <span class="chip core">GEO 诊断</span>
+          <span class="chip core">营销目标</span>
+          <span class="chip core">发布策略</span>
+          <span class="chip core">内容生产</span>
+          <span class="chip" style="background:rgba(255,255,255,.2);color:#fff">媒体选择</span>
+          <span class="chip" style="background:rgba(255,255,255,.2);color:#fff">一键复制</span>
+          <span class="chip" style="background:rgba(255,255,255,.15);color:var(--muted-on-dark)">客户自行发布</span>
+        </div>
+      </div>
+
+      <div class="flow-row">
+        <div class="flow-label" style="color:var(--muted-on-dark)">Phase 2 · 运营闭环</div>
+        <div class="chips">
+          <span class="chip warn">人工监测录入</span>
+          <span class="chip warn">监测汇总报告</span>
+          <span class="chip warn">负面预警</span>
+        </div>
+      </div>
+
+      <div class="flow-row">
+        <div class="flow-label" style="color:var(--muted-on-dark)">Phase 3 · 全能力（按商务）</div>
+        <div class="chips">
+          <span class="chip muted">信源清洗</span>
+          <span class="chip muted">知识库</span>
+          <span class="chip muted">自动监测</span>
+          <span class="chip muted">幻觉纠错</span>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top:14px;font-size:12px">MVP 终点：内容生产成功复制导出。监测与负面预警 Phase 2 补齐。</p>
+    </div>
+
+    <!-- Boundary -->
+    <div id="boundary" class="cell soft-warn s12">
+      <div class="eyebrow" style="color:#c93400">05 · 明确「不做」— 请重点确认</div>
+      <h2>产品边界</h2>
+      <div style="margin-top:8px">
+        <div class="boundary-item">
+          <div class="boundary-num">1</div>
+          <div><strong>不保证排名与流量</strong><span>不承诺第一名；流量分配由大模型决定</span></div>
+          <span class="tag tag-no">不做</span>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-num">2</div>
+          <div><strong>不对接媒体发布 API</strong><span>仅排版 + 一键复制，客户自行粘贴发布</span></div>
+          <span class="tag tag-no">不做</span>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-num">3</div>
+          <div><strong>不做发布确认闭环</strong><span>不追踪是否真实发布；计费以内容生产为准</span></div>
+          <span class="tag tag-no">不做</span>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-num">4</div>
+          <div><strong>不做 AI 幻觉自动纠错</strong><span>仅记录负面信息并预警，公关在平台外</span></div>
+          <span class="tag tag-no">v1 不做</span>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-num">5</div>
+          <div><strong>v1 不做自动监测</strong><span>先人工录入；自动探测纳入全能力 P2/P3</span></div>
+          <span class="tag tag-no">v1 不做</span>
+        </div>
+        <div class="boundary-item">
+          <div class="boundary-num">6</div>
+          <div><strong>不支持白标定制</strong><span>仅展示产品名，GEO 公司不可自定义 LOGO</span></div>
+          <span class="tag tag-no">不做</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 1 -->
+    <div id="phase1" class="cell s12">
+      <div class="eyebrow">06 · Phase 1</div>
+      <h2>MVP 核心功能 <span class="tag tag-p0">P0 · 8–10 周</span></h2>
+      <p>首期必须交付，跑通「建档 → 报告 → 策略 → 内容 → 复制」完整闭环。</p>
+      <div class="module-grid">
+        <div class="mod"><div class="mod-letter">A</div><strong>租户与账号</strong><span>多租户、邀请制、角色权限、客户工作区隔离</span><span class="tag tag-p0">P0</span></div>
+        <div class="mod"><div class="mod-letter">B</div><strong>建档与 GEO 诊断</strong><span>信息录入、AI 诊断报告、PDF 导出、积分拦截</span><span class="tag tag-p0">P0</span></div>
+        <div class="mod"><div class="mod-letter">C</div><strong>营销目标</strong><span>从报告创建、多目标并行、状态流转</span><span class="tag tag-p0">P0</span></div>
+        <div class="mod"><div class="mod-letter" style="background:var(--accent-3)">D</div><strong>发布策略 ⭐</strong><span>画像、场景痛点、模拟提问库、策略锁定</span><span class="tag tag-p0">P0</span></div>
+        <div class="mod"><div class="mod-letter" style="background:var(--accent-3)">E</div><strong>内容生产 ⭐</strong><span>批量 Q&A、新闻稿、版本管理、医疗合规</span><span class="tag tag-p0">P0</span></div>
+        <div class="mod"><div class="mod-letter">F</div><strong>媒体发布辅助</strong><span>媒体库、排版预览、一键复制（弱化）</span><span class="tag tag-p0">P0</span></div>
+        <div class="mod"><div class="mod-letter">I</div><strong>积分与套餐</strong><span>账户、充值、流水、余额拦截、低余额预警</span><span class="tag tag-p0">P0</span></div>
+        <div class="mod"><div class="mod-letter">J</div><strong>工作台</strong><span>Dashboard、快捷入口、产品品牌展示</span><span class="tag tag-p0">P0</span></div>
+      </div>
+    </div>
+
+    <!-- Billing mini -->
+    <div id="billing" class="cell soft-blue s6">
+      <div class="eyebrow">扣点参考（可配置）</div>
+      <h2>积分消耗</h2>
+      <table>
+        <tr><th>操作</th><th>点数</th></tr>
+        <tr><td>GEO 诊断报告</td><td>200</td></tr>
+        <tr><td>策略初稿</td><td>150</td></tr>
+        <tr><td>模拟提问/10条</td><td>50</td></tr>
+        <tr><td>单条 Q&A</td><td>10</td></tr>
+        <tr><td>新闻稿</td><td>30</td></tr>
+      </table>
+    </div>
+
+    <div class="cell s6">
+      <div class="eyebrow">Phase 1 验收 DOD</div>
+      <h2>交付标准</h2>
+      <ul>
+        <li>主旅程闭环：建档→报告→目标→策略→Q&A→复制</li>
+        <li>积分扣点正确，失败退回，余额不足拦截</li>
+        <li>租户间数据完全隔离</li>
+        <li>至少 3 种格式一键复制</li>
+        <li>全站仅展示产品名，不出现平台公司名</li>
+        <li>长任务有进度提示，失败可重试</li>
+      </ul>
+    </div>
+
+    <!-- Phase 2 -->
+    <div id="phase2" class="cell accent-orange s12" style="color:#fff">
+      <div class="eyebrow" style="opacity:.8">07 · Phase 2</div>
+      <h2>运营闭环 <span class="tag" style="background:rgba(255,255,255,.25);color:#fff">P1 · 4–6 周</span></h2>
+      <div class="mini-bento" style="grid-template-columns:repeat(4,1fr);margin-top:14px">
+        <div class="mini" style="background:rgba(255,255,255,.15)">
+          <h4 style="color:#fff">📊 效果监测</h4>
+          <p style="color:rgba(255,255,255,.85)">监测任务、手工录入、汇总报告 PDF 导出</p>
+        </div>
+        <div class="mini" style="background:rgba(255,255,255,.15)">
+          <h4 style="color:#fff">⚠️ 负面预警</h4>
+          <p style="color:rgba(255,255,255,.85)">事件台账、站内通知；不做公关执行</p>
+        </div>
+        <div class="mini" style="background:rgba(255,255,255,.15)">
+          <h4 style="color:#fff">✅ 内容审核</h4>
+          <p style="color:rgba(255,255,255,.85)">提交→批准/驳回，租户可选启用</p>
+        </div>
+        <div class="mini" style="background:rgba(255,255,255,.15)">
+          <h4 style="color:#fff">🔒 安全基础</h4>
+          <p style="color:rgba(255,255,255,.85)">审计日志≥180天、敏感信息脱敏</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div id="phase3" class="cell s12">
+      <div class="eyebrow">08 · Phase 3 全能力</div>
+      <h2>投标/软著对齐 <span class="tag tag-p2">按商务推进 · 非 v1 必做</span></h2>
+      <table>
+        <tr><th>模块</th><th>能力</th><th>优先级</th><th>MVP → 全能力</th></tr>
+        <tr><td><strong>K 信源清洗</strong></td><td>URL 导入、结构化解析、质量评分</td><td><span class="tag tag-p2">P2</span></td><td>无 → 医疗信源清洗</td></tr>
+        <tr><td><strong>L 知识库</strong></td><td>文档上传、RAG、评测看板</td><td><span class="tag tag-p2">P2</span></td><td>无 → 知识库后台</td></tr>
+        <tr><td><strong>M 知识库分发</strong></td><td>按策略批量生成内容草稿</td><td><span class="tag tag-p2">P2</span></td><td>无 → 自动化草稿</td></tr>
+        <tr><td><strong>N 自动监测</strong></td><td>定时探测豆包/Kimi、评测看板</td><td><span class="tag tag-p2">P2</span></td><td>人工 → 自动探测</td></tr>
+        <tr><td><strong>O 幻觉纠错</strong></td><td>事实错误标记、澄清内容草稿</td><td><span class="tag tag-p3">P3</span></td><td>预警 → 纠错建议</td></tr>
+        <tr><td><strong>Q 外部集成</strong></td><td>CRM 同步、官网、知识库互通</td><td><span class="tag tag-p3">P3</span></td><td>无 → 减少重复建档</td></tr>
+      </table>
+    </div>
+
+    <!-- Timeline -->
+    <div id="timeline" class="cell s12">
+      <div class="eyebrow">09 · 分期里程碑</div>
+      <h2>三阶段交付</h2>
+      <div class="phases">
+        <div class="phase p1">
+          <div class="time">8–10 周</div>
+          <h4>Phase 1 · MVP Core</h4>
+          <p>模块 A–F + I + J。验收：跑通建档→报告→策略→内容→复制</p>
+        </div>
+        <div class="phase p2">
+          <div class="time">4–6 周</div>
+          <h4>Phase 2 · 运营闭环</h4>
+          <p>模块 G + H + 审核流 + 安全。验收：人工监测 + 负面预警完整</p>
+        </div>
+        <div class="phase p3">
+          <div class="time">按商务</div>
+          <h4>Phase 3 · 全能力</h4>
+          <p>模块 K–Q。验收：知识库看板 + 自动监测 POC</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Risk -->
+    <div class="cell soft-purple s5">
+      <div class="eyebrow">风险</div>
+      <h2>需知晓</h2>
+      <ul>
+        <li>大模型成本波动 → 扣点可配置</li>
+        <li>AI 平台无公开监测 API → v1 人工为主</li>
+        <li>投标 vs MVP 差距 → 商务对齐分期</li>
+        <li>医疗合规 → 免责声明 + 审核流</li>
+      </ul>
+    </div>
+
+    <div class="cell accent-green s7" style="color:#fff">
+      <div class="eyebrow" style="opacity:.8">投标/软著交付物</div>
+      <h2>可展示成果</h2>
+      <div class="chips">
+        <span class="chip" style="background:rgba(255,255,255,.2);color:#fff">GEO 诊断报告</span>
+        <span class="chip" style="background:rgba(255,255,255,.2);color:#fff">策略编辑器</span>
+        <span class="chip" style="background:rgba(255,255,255,.2);color:#fff">内容生产中心</span>
+        <span class="chip" style="background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)">监测报告 P2</span>
+        <span class="chip" style="background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)">知识库 P3</span>
+      </div>
+    </div>
+
+    <!-- Confirm -->
+    <div id="confirm" class="cell s12">
+      <div class="eyebrow">10 · 管理层确认</div>
+      <h2>请逐项勾选确认</h2>
+      <div class="confirm-grid" id="confirmList">
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>产品定位</strong><div class="desc">GEO 内容工厂 + 策略中台，弱化媒体发布</div></div>
+        </label>
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>产品边界</strong><div class="desc">不保证排名、不对接媒体 API、不做发布闭环、v1 不做自动监测</div></div>
+        </label>
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>Phase 1 范围</strong><div class="desc">8–10 周交付 10 个 MVP 模块，跑通主链路</div></div>
+        </label>
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>Phase 2 范围</strong><div class="desc">4–6 周补齐监测、负面预警、审核、安全基础</div></div>
+        </label>
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>Phase 3 定位</strong><div class="desc">知识库/自动监测等按商务推进，非 v1 必做</div></div>
+        </label>
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>商业模式</strong><div class="desc">月付积分套餐，按 AI 操作扣点，线下充值</div></div>
+        </label>
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>品牌策略</strong><div class="desc">仅展示产品名，不支持白标 LOGO 定制</div></div>
+        </label>
+        <label class="confirm-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox">
+          <div><strong>目标客户</strong><div class="desc">首期医疗商家 + GEO 服务公司，可扩展其他行业</div></div>
+        </label>
+      </div>
+      <div class="progress-wrap">
+        <span style="font-size:13px;font-weight:600">确认进度：<span id="progressText">0 / 8</span></span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="cell s12" style="text-align:center;padding:20px;background:transparent;box-shadow:none">
+      <p style="font-size:12px;color:var(--text-muted)">基于 PRD v1.2 · 完整需求见 docs/PRD-智能GEO营销自动化管理系统.md</p>
+    </div>
+
+  </div>
+</div>
+
+<button class="print-btn" onclick="window.print()">打印 / PDF</button>
+
+<script>
+  function toggleCheck(el, e) {
+    if (e && e.target.tagName === 'INPUT') return;
+    const cb = el.querySelector('input');
+    cb.checked = !cb.checked;
+    el.classList.toggle('checked', cb.checked);
+    updateProgress();
+  }
+
+  document.querySelectorAll('.confirm-item input').forEach(cb => {
+    cb.addEventListener('change', () => {
+      cb.closest('.confirm-item').classList.toggle('checked', cb.checked);
+      updateProgress();
+    });
+  });
+
+  function updateProgress() {
+    const items = document.querySelectorAll('.confirm-item input');
+    const checked = [...items].filter(c => c.checked).length;
+    const total = items.length;
+    document.getElementById('progressText').textContent = `${checked} / ${total}`;
+    document.getElementById('progressFill').style.width = `${(checked / total) * 100}%`;
+  }
+</script>
+
+<script src="showcase-nav.js"></script>
+</body>
+</html>

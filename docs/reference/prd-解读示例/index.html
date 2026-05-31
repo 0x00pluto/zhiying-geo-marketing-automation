@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRD 解读示例 · 风格总览</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #818cf8;
+      --border: rgba(255,255,255,.08);
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 64px 24px 48px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(ellipse at 50% 0%, rgba(99,102,241,.15) 0%, transparent 60%);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .hero-meta {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(129,140,248,.4);
+      box-shadow: 0 12px 40px rgba(0,0,0,.3);
+    }
+
+    .card-preview {
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -.01em;
+    }
+
+    .card .en {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-tags span {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+    }
+
+    .card-arrow {
+      position: absolute;
+      top: 28px;
+      right: 28px;
+      font-size: 20px;
+      color: var(--muted);
+      transition: transform .2s, color .2s;
+    }
+
+    .card:hover .card-arrow {
+      transform: translate(4px, -4px);
+      color: var(--accent);
+    }
+
+    .card-recommend {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      background: rgba(34,197,94,.2);
+      color: #4ade80;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    /* preview color bars per style */
+    .pv-bento    { background: linear-gradient(90deg, #0071e3, #30d158, #bf5af2); }
+    .pv-minimal  { background: linear-gradient(90deg, #fff 40%, #1d1d1f 40%); }
+    .pv-saas     { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+    .pv-brutal   { background: linear-gradient(90deg, #ffe566, #ff90e8, #000); }
+    .pv-story    { background: linear-gradient(90deg, #0a0e17, #c9a962); }
+    .pv-magazine { background: linear-gradient(90deg, #f3f0e8, #c41e3a); }
+    .pv-material { background: linear-gradient(90deg, #6750A4, #EADDFF); }
+    .pv-corporate { background: linear-gradient(90deg, #0052D9, #E8F3FF); }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-tag">PRD v1.2 · 解读示例集</div>
+  <h1>智能 GEO 营销自动化管理系统</h1>
+  <p>同一份 PRD，八种视觉风格。选择一种进入阅读，底部可随时切换风格或返回本页。</p>
+  <div class="hero-meta">
+    <span>📄 57 条用户故事</span>
+    <span>🎯 10 个 MVP 模块</span>
+    <span>📁 docs/prd-解读示例/</span>
+  </div>
+</header>
+
+<main class="container">
+  <div class="section-label">选择展示风格 · 8 editions</div>
+
+  <div class="grid">
+
+    <a class="card" href="bento.html">
+      <div class="card-preview pv-bento"></div>
+      <h2>便当盒布局</h2>
+      <div class="en">Bento Box</div>
+      <p>不对称网格卡片，Apple 产品页风格。色彩分区清晰，适合快速浏览全貌。</p>
+      <div class="card-tags">
+        <span>网格卡片</span>
+        <span>胶囊导航</span>
+        <span>信息密度中</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <a class="card" href="minimal.html">
+      <span class="card-recommend">推荐汇报</span>
+      <div class="card-preview pv-minimal"></div>
+      <h2>苹果式极简</h2>
+      <div class="en">High-End Minimalist</div>
+      <p>大留白、大标题、黑白灰主色。纵向叙事，适合正式管理层汇报。</p>
+      <div class="card-tags">
+        <span>全屏章节</span>
+        <span>滚动渐入</span>
+        <span>高端克制</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <a class="card" href="saas.html">
+      <span class="card-recommend">推荐汇报</span>
+      <div class="card-preview pv-saas"></div>
+      <h2>现代 SaaS 亲和风</h2>
+      <div class="en">Clean Corporate</div>
+      <p>Dashboard 式布局，KPI 卡片 + Pipeline 流程。清晰专业，商务评审首选。</p>
+      <div class="card-tags">
+        <span>Inter 字体</span>
+        <span>靛蓝主色</span>
+        <span>信息密度高</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <a class="card" href="brutal.html">
+      <div class="card-preview pv-brutal"></div>
+      <h2>新粗野主义</h2>
+      <div class="en">Neo-Brutalism</div>
+      <p>粗黑边框、硬阴影、高饱和色块。视觉冲击强，适合创意团队内部。</p>
+      <div class="card-tags">
+        <span>3px 黑框</span>
+        <span>硬阴影</span>
+        <span>按压反馈</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <a class="card" href="story.html">
+      <div class="card-preview pv-story"></div>
+      <h2>沉浸式叙事风</h2>
+      <div class="en">Immersive Storytelling</div>
+      <p>章节式全屏滚动，深色背景 + 金色点缀。把 PRD 讲成产品故事。</p>
+      <div class="card-tags">
+        <span>七幕结构</span>
+        <span>进度轨</span>
+        <span>发布会感</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <a class="card" href="corporate.html">
+      <span class="card-recommend">推荐汇报</span>
+      <div class="card-preview pv-corporate"></div>
+      <h2>政企官网风</h2>
+      <div class="en">Corporate / Government Portal</div>
+      <p>经典蓝白配色、横幅公告、左侧导航、表格化信息。国内 B2B/政务汇报最常见风格。</p>
+      <div class="card-tags">
+        <span>蓝色主调</span>
+        <span>面板表格</span>
+        <span>正式规范</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <a class="card" href="material.html">
+      <div class="card-preview pv-material"></div>
+      <h2>Material Design</h2>
+      <div class="en">Google Material You</div>
+      <p>Google 设计语言，Roboto 字体、Elevation 阴影、Chip 标签。Android/谷歌系产品常见风格。</p>
+      <div class="card-tags">
+        <span>M3 配色</span>
+        <span>卡片 elevation</span>
+        <span>FAB 按钮</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <a class="card" href="magazine.html">
+      <div class="card-preview pv-magazine"></div>
+      <h2>杂志解构风</h2>
+      <div class="en">Editorial / Asymmetric</div>
+      <p>封面 + 不对称双栏 + 引语块 + 边注栏。有设计感，适合打印 PDF 分发。</p>
+      <div class="card-tags">
+        <span>Playfair 衬线</span>
+        <span>首字下沉</span>
+        <span>特刊排版</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+  </div>
+</main>
+
+<footer class="footer">
+  完整 PRD 原文：<a href="../PRD-智能GEO营销自动化管理系统.md">docs/PRD-智能GEO营销自动化管理系统.md</a>
+  · 进入任一风格后，可通过底部导航栏切换或返回本页
+</footer>
+
+</body>
+</html>

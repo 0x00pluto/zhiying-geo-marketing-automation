@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能 GEO 营销自动化管理系统 — PRD 杂志版</title>
+  <link rel="stylesheet" href="showcase-nav.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f3f0e8;
+      --paper-dark: #eae6dc;
+      --ink: #111111;
+      --ink-soft: #333333;
+      --muted: #6b6560;
+      --rule: #c8c2b8;
+      --accent: #c41e3a;
+      --accent-dark: #9a1830;
+      --blue: #1a3a5c;
+      --serif: "Playfair Display", "Noto Serif SC", Georgia, serif;
+      --sans: "DM Sans", "PingFang SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Magazine cover ── */
+    .cover {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .cover { grid-template-columns: 1fr; min-height: auto; }
+    }
+
+    .cover-main {
+      padding: 48px 56px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--rule);
+    }
+
+    @media (max-width: 900px) {
+      .cover-main { border-right: none; border-bottom: 1px solid var(--rule); padding: 32px 24px; }
+    }
+
+    .cover-masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cover-masthead .issue { color: var(--accent); }
+
+    .cover-title-block {
+      margin: auto 0;
+      padding: 48px 0;
+    }
+
+    .cover-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .cover h1 {
+      font-family: var(--serif);
+      font-size: clamp(42px, 7vw, 88px);
+      font-weight: 900;
+      line-height: .95;
+      letter-spacing: -.03em;
+      margin-bottom: 24px;
+    }
+
+    .cover h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .cover-deck {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink-soft);
+      max-width: 520px;
+      line-height: 1.55;
+    }
+
+    .cover-byline {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .05em;
+      border-top: 1px solid var(--rule);
+      padding-top: 20px;
+    }
+
+    .cover-sidebar {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 48px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 900px) {
+      .cover-sidebar { padding: 32px 24px; }
+    }
+
+    .cover-sidebar .toc-title {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(243,240,232,.5);
+      margin-bottom: 24px;
+    }
+
+    .cover-toc {
+      list-style: none;
+    }
+
+    .cover-toc li {
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+
+    .cover-toc a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 0;
+      text-decoration: none;
+      color: var(--paper);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color .2s;
+    }
+
+    .cover-toc a:hover { color: var(--accent); }
+
+    .cover-toc .toc-num {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 12px;
+    }
+
+    .cover-stats {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .cover-stat .val {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .cover-stat .lbl {
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(243,240,232,.5);
+      margin-top: 4px;
+    }
+
+    /* ── Article layout shell ── */
+    .spread {
+      display: grid;
+      grid-template-columns: 72px 1fr 280px;
+      gap: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 1100px) {
+      .spread { grid-template-columns: 56px 1fr; }
+      .spread-aside { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .spread { grid-template-columns: 1fr; }
+      .spread-margin { display: none; }
+    }
+
+    .spread-margin {
+      border-right: 1px solid var(--rule);
+      padding: 40px 16px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spread-main {
+      padding: 56px 48px;
+      max-width: 780px;
+    }
+
+    @media (max-width: 600px) {
+      .spread-main { padding: 32px 20px; }
+    }
+
+    .spread-aside {
+      border-left: 1px solid var(--rule);
+      padding: 40px 28px;
+      background: var(--paper-dark);
+    }
+
+    /* ── Article typography ── */
+    .art-num {
+      font-family: var(--serif);
+      font-size: 72px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+      opacity: .9;
+    }
+
+    .art-section {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .art-headline {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -.02em;
+      margin-bottom: 24px;
+    }
+
+    .art-lead {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink-soft);
+      line-height: 1.6;
+      margin-bottom: 32px;
+      padding-bottom: 32px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .art-lead::first-letter {
+      font-family: var(--serif);
+      font-size: 56px;
+      font-weight: 900;
+      float: left;
+      line-height: .85;
+      margin: 6px 10px 0 0;
+      color: var(--accent);
+    }
+
+    .art-body {
+      font-size: 15px;
+      color: var(--ink-soft);
+      line-height: 1.75;
+    }
+
+    .art-body p { margin-bottom: 16px; }
+
+    /* ── Pull quote ── */
+    .pullquote {
+      font-family: var(--serif);
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1.35;
+      color: var(--ink);
+      border-top: 3px solid var(--accent);
+      border-bottom: 1px solid var(--rule);
+      padding: 28px 0;
+      margin: 40px 0;
+    }
+
+    .pullquote cite {
+      display: block;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+
+    /* ── Asymmetric grid blocks ── */
+    .asym-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin: 40px 0;
+    }
+
+    @media (max-width: 700px) {
+      .asym-grid { grid-template-columns: 1fr; }
+    }
+
+    .asym-grid.reverse {
+      grid-template-columns: 1fr 1.4fr;
+    }
+
+    @media (max-width: 700px) {
+      .asym-grid.reverse { grid-template-columns: 1fr; }
+    }
+
+    .editorial-box {
+      padding: 28px;
+      border: 1px solid var(--rule);
+      background: #fff;
+    }
+
+    .editorial-box.dark {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .editorial-box.accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .editorial-box h3 {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .editorial-box p, .editorial-box li {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .editorial-box.dark p,
+    .editorial-box.dark li { color: rgba(243,240,232,.75); }
+
+    .editorial-box ul { padding-left: 16px; }
+    .editorial-box li { margin-bottom: 6px; }
+
+    .box-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .editorial-box.dark .box-label,
+    .editorial-box.accent .box-label { color: rgba(255,255,255,.5); }
+
+    /* ── Aside widgets ── */
+    .aside-widget {
+      margin-bottom: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .aside-widget:last-child { border-bottom: none; }
+
+    .aside-widget h4 {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .aside-widget .big {
+      font-family: var(--serif);
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .aside-widget p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .aside-list {
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .aside-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-soft);
+    }
+
+    .aside-list li:last-child { border-bottom: none; }
+
+    /* ── Full bleed band ── */
+    .full-band {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 64px 56px;
+    }
+
+    @media (max-width: 600px) {
+      .full-band { padding: 40px 20px; }
+    }
+
+    .full-band-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .full-band-inner { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    .full-band .band-label {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .full-band .band-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 32px;
+    }
+
+    /* ── Flow editorial ── */
+    .flow-editorial {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      align-items: baseline;
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .flow-editorial .step {
+      font-weight: 600;
+      color: var(--paper);
+    }
+
+    .flow-editorial .step.hot { color: var(--accent); }
+
+    .flow-editorial .sep {
+      color: rgba(255,255,255,.25);
+      margin: 0 10px;
+    }
+
+    .flow-tier-label {
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.4);
+      margin: 24px 0 8px;
+      font-weight: 700;
+    }
+
+    .flow-tier-label:first-child { margin-top: 0; }
+
+    /* ── Boundary editorial list ── */
+    .boundary-editorial {
+      list-style: none;
+      counter-reset: bound;
+    }
+
+    .boundary-editorial li {
+      counter-increment: bound;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+    }
+
+    .boundary-editorial li::before {
+      content: counter(bound, decimal-leading-zero);
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .boundary-editorial .btitle {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .boundary-editorial .bdesc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tag-no {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+
+    /* ── Module editorial table ── */
+    .mod-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 32px;
+      font-size: 13px;
+    }
+
+    .mod-table th {
+      text-align: left;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 10px 0;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .mod-table td {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    .mod-table .mid {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent);
+      width: 40px;
+    }
+
+    .mod-table .mname { font-weight: 600; margin-bottom: 2px; }
+    .mod-table .mdesc { color: var(--muted); font-size: 12px; }
+
+    .tag-p0 {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--blue);
+    }
+
+    /* ── Three col editorial ── */
+    .three-up {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--rule);
+      margin: 40px 0;
+    }
+
+    @media (max-width: 768px) {
+      .three-up { grid-template-columns: 1fr; }
+    }
+
+    .three-up .cell {
+      background: var(--paper);
+      padding: 28px 24px;
+    }
+
+    .three-up .cell-num {
+      font-family: var(--serif);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .three-up h3 {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .three-up p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── Confirm editorial ── */
+    .confirm-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      padding: 64px 56px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .confirm-spread { grid-template-columns: 1fr; padding: 40px 20px; gap: 32px; }
+    }
+
+    .confirm-left .art-headline { font-size: 36px; }
+
+    .checklist-ed {
+      list-style: none;
+    }
+
+    .checklist-ed li {
+      display: flex;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+    }
+
+    .checklist-ed li.checked { opacity: .45; }
+
+    .checklist-ed input {
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-ed .ctitle {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .checklist-ed .cdesc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .confirm-bar {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 2px solid var(--ink);
+    }
+
+    .confirm-bar-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .confirm-track {
+      height: 3px;
+      background: var(--rule);
+    }
+
+    .confirm-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width .4s ease;
+    }
+
+    /* ── Footer colophon ── */
+    .colophon {
+      border-top: 3px solid var(--ink);
+      padding: 24px 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: .05em;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .colophon { padding: 20px; }
+    }
+
+    .print-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      padding: 10px 18px;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      z-index: 99;
+    }
+
+    .print-btn:hover { background: var(--accent); }
+
+    @media print {
+      .print-btn, .cover-sidebar { display: none; }
+      .spread-aside { display: none; }
+      .cover { grid-template-columns: 1fr; min-height: auto; }
+    }
+  </style>
+</head>
+<body data-showcase-style="magazine">
+
+<!-- ═══ COVER ═══ -->
+<header class="cover" id="top">
+  <div class="cover-main">
+    <div class="cover-masthead">
+      <span>互远 · 产品内参</span>
+      <span class="issue">PRD v1.2 · 2026.05</span>
+    </div>
+    <div class="cover-title-block">
+      <div class="cover-kicker">Special Report · 管理层专刊</div>
+      <h1>智能 GEO<br>营销<em>自动化</em><br>管理系统</h1>
+      <p class="cover-deck">一份产品需求文档的杂志式解读。关于我们要构建什么、不构建什么，以及分几期交付。</p>
+    </div>
+    <div class="cover-byline">基于 PRD-智能GEO营销自动化管理系统.md · 57 条用户故事 · 评审稿</div>
+  </div>
+  <aside class="cover-sidebar">
+    <div>
+      <div class="toc-title">目录 Contents</div>
+      <ul class="cover-toc">
+        <li><a href="#art01"><span class="toc-num">01</span> 世界与定位</a></li>
+        <li><a href="#art02"><span class="toc-num">02</span> 主角与角色</a></li>
+        <li><a href="#art03"><span class="toc-num">03</span> 业务链路</a></li>
+        <li><a href="#art04"><span class="toc-num">04</span> 产品边界</a></li>
+        <li><a href="#art05"><span class="toc-num">05</span> MVP 功能</a></li>
+        <li><a href="#art06"><span class="toc-num">06</span> 分期里程碑</a></li>
+        <li><a href="#art07"><span class="toc-num">07</span> 管理层确认</a></li>
+      </ul>
+    </div>
+    <div class="cover-stats">
+      <div class="cover-stat"><div class="val">10</div><div class="lbl">MVP 模块</div></div>
+      <div class="cover-stat"><div class="val">8–10</div><div class="lbl">首期周数</div></div>
+      <div class="cover-stat"><div class="val">57</div><div class="lbl">用户故事</div></div>
+      <div class="cover-stat"><div class="val">3</div><div class="lbl">分期阶段</div></div>
+    </div>
+  </aside>
+</header>
+
+<!-- ═══ ARTICLE 01 ═══ -->
+<article class="spread" id="art01">
+  <div class="spread-margin">Overview · 01</div>
+  <div class="spread-main">
+    <div class="art-num">01</div>
+    <div class="art-section">Product Overview</div>
+    <h2 class="art-headline">GEO 内容工厂<br>与策略中台。</h2>
+    <p class="art-lead">生成式 AI 搜索引擎——豆包、Kimi、元宝——正在重塑用户获取信息的方式。GEO（Generative Engine Optimization）的目标，是让目标企业在 AI 回答用户提问时，出现在推荐列表的前 3 至 5 位。不承诺第一名。</p>
+    <div class="art-body">
+      <p>本产品为 <strong>B2B SaaS 平台</strong>，定位为「GEO 内容工厂 + 策略中台」。核心链路：客户建档 → GEO 诊断 → 营销目标 → 发布策略 → Q&A/新闻内容生产 → 排版复制 → 客户自行发布。</p>
+    </div>
+    <blockquote class="pullquote">
+      「我们弱化媒体发布，强化策略与内容生产。计费以内容生产为准，非按排名效果付费。」
+      <cite>— 产品原则 · PRD §2.4</cite>
+    </blockquote>
+    <div class="asym-grid">
+      <div class="editorial-box accent">
+        <div class="box-label">商业模式</div>
+        <h3>按量计费</h3>
+        <p>月付积分套餐。按 AI/检索操作扣点。线下签约，平台手动充值。余额不足时操作被拦截。</p>
+      </div>
+      <div class="editorial-box">
+        <div class="box-label">套餐示例</div>
+        <ul>
+          <li><strong>基础版</strong> 1,000 点/月 — 小型商家</li>
+          <li><strong>专业版</strong> 5,000 点/月 — GEO 服务公司</li>
+          <li><strong>企业版</strong> 20,000 点/月 — 大型机构</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="spread-aside">
+    <div class="aside-widget">
+      <h4>扣点参考</h4>
+      <ul class="aside-list">
+        <li>GEO 报告 · 200 点</li>
+        <li>策略初稿 · 150 点</li>
+        <li>提问/10条 · 50 点</li>
+        <li>单条 Q&A · 10 点</li>
+        <li>新闻稿 · 30 点</li>
+      </ul>
+    </div>
+    <div class="aside-widget">
+      <h4>交付物</h4>
+      <ul class="aside-list">
+        <li>GEO 诊断报告</li>
+        <li>发布策略编辑器</li>
+        <li>内容生产中心</li>
+        <li>监测报告 (P2)</li>
+        <li>知识库 (P3)</li>
+      </ul>
+    </div>
+  </aside>
+</article>
+
+<!-- ═══ ARTICLE 02 ═══ -->
+<article class="spread" id="art02">
+  <div class="spread-margin">Personas · 02</div>
+  <div class="spread-main">
+    <div class="art-num">02</div>
+    <div class="art-section">Users & Roles</div>
+    <h2 class="art-headline">两类租户。<br>七种角色。</h2>
+    <div class="three-up">
+      <div class="cell">
+        <div class="cell-num">Persona A</div>
+        <h3>直连商家</h3>
+        <p>医疗行业为主。录入本院信息、生成报告、产出 Q&A 与新闻稿。工作区通常等于自身。</p>
+      </div>
+      <div class="cell">
+        <div class="cell-num">Persona B</div>
+        <h3>GEO 服务公司</h3>
+        <p>代运营多家客户。多工作区并行、团队协作。对外仅展示产品品牌。</p>
+      </div>
+      <div class="cell">
+        <div class="cell-num">Persona C</div>
+        <h3>平台方</h3>
+        <p>开通租户、配置套餐与扣点。按内容生产量计费，成本与用量挂钩。</p>
+      </div>
+    </div>
+    <div class="asym-grid reverse">
+      <div class="editorial-box dark">
+        <div class="box-label">租户类型</div>
+        <h3>MERCHANT</h3>
+        <p>直连商家 — 企业自用，一个工作区</p>
+        <h3 style="margin-top:16px">AGENCY</h3>
+        <p>GEO 服务公司 — 多终端客户独立工作区，数据隔离</p>
+      </div>
+      <div class="editorial-box">
+        <div class="box-label">角色矩阵</div>
+        <p>平台超管 · 租户管理员 · 策略编辑 · 内容编辑 · 监测员 · 只读成员 · 安全/审计管理员</p>
+        <p style="margin-top:12px;color:var(--muted)">邀请制注册 · RBAC · 多租户数据隔离</p>
+      </div>
+    </div>
+  </div>
+  <aside class="spread-aside">
+    <div class="aside-widget">
+      <h4>角色权限</h4>
+      <p>策略编辑：建档、报告、策略<br>内容编辑：Q&A、新闻稿、复制<br>监测员：手工录入（P2）<br>只读：演示用，不可编辑</p>
+    </div>
+  </aside>
+</article>
+
+<!-- ═══ ARTICLE 03 — Full band ═══ -->
+<section class="full-band" id="art03">
+  <div class="full-band-inner">
+    <div>
+      <div class="band-label">Chapter 03</div>
+      <div class="band-title" style="font-family:var(--serif);font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.15">核心业务链路</div>
+    </div>
+    <div>
+      <div class="flow-tier-label">Phase 1 · MVP 必跑通</div>
+      <div class="flow-editorial">
+        <span class="step hot">客户建档</span><span class="sep">→</span>
+        <span class="step hot">GEO 诊断</span><span class="sep">→</span>
+        <span class="step hot">营销目标</span><span class="sep">→</span>
+        <span class="step hot">发布策略</span><span class="sep">→</span>
+        <span class="step hot">内容生产</span><span class="sep">→</span>
+        <span class="step">一键复制</span><span class="sep">→</span>
+        <span class="step">自行发布</span>
+      </div>
+      <div class="flow-tier-label">Phase 2 · 运营闭环</div>
+      <div class="flow-editorial">
+        <span class="step">人工监测</span><span class="sep">→</span>
+        <span class="step">汇总报告</span><span class="sep">→</span>
+        <span class="step">负面预警</span>
+      </div>
+      <div class="flow-tier-label">Phase 3 · 全能力（按商务）</div>
+      <div class="flow-editorial">
+        <span class="step">信源清洗</span><span class="sep">→</span>
+        <span class="step">知识库</span><span class="sep">→</span>
+        <span class="step">自动监测</span><span class="sep">→</span>
+        <span class="step">幻觉纠错</span>
+      </div>
+      <p style="margin-top:24px;font-size:13px;color:rgba(243,240,232,.5)">MVP 终点：内容生产成功复制导出。监测与负面预警 Phase 2 补齐。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ARTICLE 04 ═══ -->
+<article class="spread" id="art04">
+  <div class="spread-margin">Boundary · 04</div>
+  <div class="spread-main">
+    <div class="art-num">04</div>
+    <div class="art-section">Product Boundary</div>
+    <h2 class="art-headline">明确<br>「不做」的事。</h2>
+    <p class="art-lead" style="border-bottom-color:var(--accent)">以下边界来自产品访谈确认。产品与交付不得越界。请管理层重点确认——它们决定了客户预期与验收范围。</p>
+    <ul class="boundary-editorial">
+      <li><div><div class="btitle">不保证排名与流量</div><div class="bdesc">不承诺第一名。流量分配由大模型决定。</div></div><span class="tag-no">不做</span></li>
+      <li><div><div class="btitle">不对接媒体发布 API</div><div class="bdesc">排版 + 一键复制，客户自行粘贴发布。</div></div><span class="tag-no">不做</span></li>
+      <li><div><div class="btitle">不做发布确认闭环</div><div class="bdesc">不追踪是否真实发布。计费以内容生产为准。</div></div><span class="tag-no">不做</span></li>
+      <li><div><div class="btitle">不做 AI 幻觉自动纠错</div><div class="bdesc">仅记录负面并预警。公关在平台外。</div></div><span class="tag-no">v1 不做</span></li>
+      <li><div><div class="btitle">v1 不做自动监测</div><div class="bdesc">先人工录入。自动探测纳入 P2/P3。</div></div><span class="tag-no">v1 不做</span></li>
+      <li><div><div class="btitle">不支持白标定制</div><div class="bdesc">仅展示产品名，不可自定义 LOGO。</div></div><span class="tag-no">不做</span></li>
+    </ul>
+  </div>
+  <aside class="spread-aside">
+    <div class="aside-widget">
+      <h4>媒体模块</h4>
+      <p><strong style="color:var(--ink)">做：</strong>列表、排版、复制、发布指南</p>
+      <p style="margin-top:8px"><strong style="color:var(--accent)">不做：</strong>API 对接、发布回执、追踪发布</p>
+    </div>
+    <div class="aside-widget">
+      <h4>负面模块</h4>
+      <p><strong style="color:var(--ink)">做：</strong>记录、预警、通知</p>
+      <p style="margin-top:8px"><strong style="color:var(--accent)">不做：</strong>幻觉纠错、公关执行</p>
+    </div>
+  </aside>
+</article>
+
+<!-- ═══ ARTICLE 05 ═══ -->
+<article class="spread" id="art05">
+  <div class="spread-margin">MVP · 05</div>
+  <div class="spread-main" style="max-width:100%">
+    <div class="art-num">05</div>
+    <div class="art-section">Phase 1 · MVP Core</div>
+    <h2 class="art-headline">首期交付 · 8 至 10 周。</h2>
+    <p class="art-body" style="margin-bottom:24px">跑通「建档 → 报告 → 策略 → 内容 → 复制」完整闭环。10 个 P0 模块。</p>
+    <table class="mod-table">
+      <thead><tr><th></th><th>模块</th><th>说明</th><th>优先</th></tr></thead>
+      <tbody>
+        <tr><td class="mid">A</td><td><div class="mname">租户与账号</div></td><td class="mdesc">多租户、邀请制、角色权限、工作区隔离</td><td><span class="tag-p0">P0</span></td></tr>
+        <tr><td class="mid">B</td><td><div class="mname">建档与 GEO 诊断</div></td><td class="mdesc">信息录入、AI 报告、PDF 导出、积分拦截</td><td><span class="tag-p0">P0</span></td></tr>
+        <tr><td class="mid">C</td><td><div class="mname">营销目标</div></td><td class="mdesc">从报告创建、多目标并行、状态流转</td><td><span class="tag-p0">P0</span></td></tr>
+        <tr><td class="mid">D</td><td><div class="mname">发布策略 ⭐</div></td><td class="mdesc">画像、场景痛点、模拟提问库、策略锁定</td><td><span class="tag-p0">P0</span></td></tr>
+        <tr><td class="mid">E</td><td><div class="mname">内容生产 ⭐</div></td><td class="mdesc">批量 Q&A、新闻稿、版本管理、医疗合规</td><td><span class="tag-p0">P0</span></td></tr>
+        <tr><td class="mid">F</td><td><div class="mname">媒体发布辅助</div></td><td class="mdesc">媒体库、排版、一键复制（不对接 API）</td><td><span class="tag-p0">P0</span></td></tr>
+        <tr><td class="mid">I</td><td><div class="mname">积分与套餐</div></td><td class="mdesc">账户、充值、流水、余额拦截</td><td><span class="tag-p0">P0</span></td></tr>
+        <tr><td class="mid">J</td><td><div class="mname">工作台</div></td><td class="mdesc">Dashboard、快捷入口、品牌展示</td><td><span class="tag-p0">P0</span></td></tr>
+      </tbody>
+    </table>
+    <div class="asym-grid" style="margin-top:40px">
+      <div class="editorial-box">
+        <div class="box-label">Phase 1 DOD</div>
+        <ul>
+          <li>主旅程闭环可走通</li>
+          <li>积分扣点正确，失败退回</li>
+          <li>租户间数据隔离</li>
+          <li>≥3 种格式一键复制</li>
+          <li>全站仅展示产品名</li>
+        </ul>
+      </div>
+      <div class="editorial-box dark">
+        <div class="box-label">Phase 2 · 4–6 周</div>
+        <p>效果监测 · 负面预警 · 内容审核 · 安全基础</p>
+        <div class="box-label" style="margin-top:20px">Phase 3 · 按商务</div>
+        <p>信源清洗 · 知识库 · 自动监测 · 幻觉纠错 · 外部集成</p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ═══ ARTICLE 06 ═══ -->
+<article class="spread" id="art06">
+  <div class="spread-margin">Roadmap · 06</div>
+  <div class="spread-main">
+    <div class="art-num">06</div>
+    <div class="art-section">Milestones</div>
+    <h2 class="art-headline">三阶段<br>交付计划。</h2>
+    <div class="three-up">
+      <div class="cell">
+        <div class="cell-num">Phase 1</div>
+        <h3>MVP Core</h3>
+        <p><strong>8–10 周</strong><br>模块 A–F + I + J<br><em style="color:var(--accent);font-style:normal">✓ 建档→报告→策略→内容→复制</em></p>
+      </div>
+      <div class="cell">
+        <div class="cell-num">Phase 2</div>
+        <h3>运营闭环</h3>
+        <p><strong>4–6 周</strong><br>G + H + 审核 + 安全<br><em style="color:var(--accent);font-style:normal">✓ 监测 + 负面预警</em></p>
+      </div>
+      <div class="cell">
+        <div class="cell-num">Phase 3</div>
+        <h3>全能力</h3>
+        <p><strong>按商务</strong><br>模块 K–Q<br><em style="color:var(--accent);font-style:normal">✓ 知识库 + 自动监测 POC</em></p>
+      </div>
+    </div>
+    <blockquote class="pullquote" style="margin-top:32px">
+      「MVP 优先策略与内容。全能力供软著、投标与后续迭代对齐，不等同于 v1 必做。」
+      <cite>— PRD §1 分层说明</cite>
+    </blockquote>
+  </div>
+  <aside class="spread-aside">
+    <div class="aside-widget">
+      <h4>主要风险</h4>
+      <ul class="aside-list">
+        <li>大模型成本波动</li>
+        <li>AI 平台无公开监测 API</li>
+        <li>投标 vs MVP 差距</li>
+        <li>医疗合规</li>
+      </ul>
+    </div>
+  </aside>
+</article>
+
+<!-- ═══ ARTICLE 07 — Confirm ═══ -->
+<section id="art07" style="border-top:3px solid var(--ink);background:#fff">
+  <div class="confirm-spread">
+    <div class="confirm-left">
+      <div class="art-num">07</div>
+      <div class="art-section">Management Sign-off</div>
+      <h2 class="art-headline">管理层<br>确认清单。</h2>
+      <p style="font-size:15px;color:var(--muted);line-height:1.7;margin-top:16px">勾选表示同意按 PRD 执行。如有异议，请在评审会上提出。完整需求见 docs/PRD-智能GEO营销自动化管理系统.md</p>
+    </div>
+    <div class="confirm-right">
+      <ul class="checklist-ed" id="confirmList">
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">产品定位</div><div class="cdesc">GEO 内容工厂 + 策略中台，弱化媒体发布</div></div></li>
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">产品边界</div><div class="cdesc">不保证排名、不对接 API、不做发布闭环、v1 不做自动监测</div></div></li>
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">Phase 1 范围</div><div class="cdesc">8–10 周 · 10 模块 · 跑通主链路</div></div></li>
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">Phase 2 范围</div><div class="cdesc">4–6 周 · 监测 + 负面 + 审核 + 安全</div></div></li>
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">Phase 3 定位</div><div class="cdesc">全能力按商务推进，非 v1 必做</div></div></li>
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">商业模式</div><div class="cdesc">月付积分 · 按 AI 扣点 · 线下充值</div></div></li>
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">品牌策略</div><div class="cdesc">仅产品名 · 不支持白标 LOGO</div></div></li>
+        <li onclick="toggleItem(this, event)"><input type="checkbox"><div><div class="ctitle">目标客户</div><div class="cdesc">医疗商家 + GEO 服务公司</div></div></li>
+      </ul>
+      <div class="confirm-bar">
+        <div class="confirm-bar-label"><span>确认进度</span><span id="progressText">0 / 8</span></div>
+        <div class="confirm-track"><div class="confirm-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="colophon">
+  <span>智能 GEO 营销自动化管理系统 · PRD 杂志版</span>
+  <span>Issue v1.2 · May 2026</span>
+</footer>
+
+<button class="print-btn" onclick="window.print()">Print</button>
+
+<script>
+  function toggleItem(li, e) {
+    if (e.target.tagName === 'INPUT') return;
+    const cb = li.querySelector('input');
+    cb.checked = !cb.checked;
+    li.classList.toggle('checked', cb.checked);
+    updateProgress();
+  }
+
+  document.querySelectorAll('.checklist-ed input').forEach(cb => {
+    cb.addEventListener('change', () => {
+      cb.closest('li').classList.toggle('checked', cb.checked);
+      updateProgress();
+    });
+  });
+
+  function updateProgress() {
+    const items = document.querySelectorAll('.checklist-ed input');
+    const n = [...items].filter(c => c.checked).length;
+    document.getElementById('progressText').textContent = `${n} / ${items.length}`;
+    document.getElementById('progressFill').style.width = `${(n / items.length) * 100}%`;
+  }
+</script>
+
+<script src="showcase-nav.js"></script>
+</body>
+</html>

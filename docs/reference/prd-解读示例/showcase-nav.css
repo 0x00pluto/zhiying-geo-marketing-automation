@@ -1,0 +1,108 @@
+/* 解读示例 · 全局风格切换导航 */
+.showcase-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.showcase-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.showcase-nav-inner::-webkit-scrollbar { display: none; }
+
+.showcase-nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.showcase-nav-home:hover { background: rgba(255, 255, 255, 0.22); }
+
+.showcase-nav-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+}
+
+.showcase-nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-right: 4px;
+}
+
+.showcase-nav-links {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.showcase-nav-links a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+
+.showcase-nav-links a:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.showcase-nav-links a.active {
+  color: #fff;
+  background: rgba(99, 102, 241, 0.5);
+  border-color: rgba(129, 140, 248, 0.6);
+  font-weight: 600;
+}
+
+/* 给页面底部留出导航空间 */
+body.has-showcase-nav {
+  padding-bottom: 56px !important;
+}
+
+@media print {
+  .showcase-nav { display: none !important; }
+  body.has-showcase-nav { padding-bottom: 0 !important; }
+}
+
+/* 避免与底部固定打印按钮重叠 */
+body.has-showcase-nav .print-btn,
+body.has-showcase-nav .print-fab,
+body.has-showcase-nav .fab {
+  bottom: 72px !important;
+}

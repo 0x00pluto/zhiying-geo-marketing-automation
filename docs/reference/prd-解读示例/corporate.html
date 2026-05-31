@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能 GEO 营销自动化管理系统 — 产品需求汇报</title>
+  <link rel="stylesheet" href="showcase-nav.css">
+  <style>
+    :root {
+      --corp-blue: #0052D9;
+      --corp-blue-dark: #003DA5;
+      --corp-blue-light: #E8F3FF;
+      --corp-red: #E34D59;
+      --corp-orange: #ED7B2F;
+      --corp-green: #00A870;
+      --corp-bg: #F3F3F3;
+      --corp-white: #FFFFFF;
+      --corp-text: #333333;
+      --corp-muted: #666666;
+      --corp-border: #DDDDDD;
+      --font: "Microsoft YaHei", "PingFang SC", SimSun, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--corp-bg);
+      color: var(--corp-text);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* Top bar */
+    .top-bar {
+      background: var(--corp-blue-dark);
+      color: rgba(255,255,255,.75);
+      font-size: 12px;
+      padding: 6px 0;
+      text-align: center;
+    }
+
+    .header {
+      background: var(--corp-blue);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      background: #fff;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--corp-blue);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      opacity: .8;
+      margin-left: auto;
+    }
+
+    /* Nav */
+    .main-nav {
+      background: var(--corp-blue-dark);
+      border-top: 1px solid rgba(255,255,255,.1);
+    }
+
+    .main-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 0;
+    }
+
+    .main-nav a {
+      display: block;
+      padding: 12px 20px;
+      color: rgba(255,255,255,.85);
+      text-decoration: none;
+      font-size: 14px;
+      border-bottom: 3px solid transparent;
+      transition: all .15s;
+    }
+
+    .main-nav a:hover,
+    .main-nav a.active {
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      border-bottom-color: #fff;
+    }
+
+    /* Banner */
+    .banner {
+      background: linear-gradient(135deg, var(--corp-blue) 0%, var(--corp-blue-dark) 100%);
+      color: #fff;
+      padding: 40px 24px;
+    }
+
+    .banner-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      opacity: .75;
+      margin-bottom: 16px;
+    }
+
+    .breadcrumb a { color: #fff; text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .banner h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .banner p {
+      font-size: 15px;
+      opacity: .9;
+      max-width: 720px;
+    }
+
+    .banner-tags {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .banner-tag {
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.3);
+      padding: 4px 14px;
+      font-size: 12px;
+      border-radius: 2px;
+    }
+
+    /* Layout */
+    .page-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--corp-white);
+      border: 1px solid var(--corp-border);
+      position: sticky;
+      top: 16px;
+    }
+
+    .sidebar-title {
+      background: var(--corp-blue-light);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--corp-blue);
+      border-bottom: 1px solid var(--corp-border);
+    }
+
+    .sidebar-nav { list-style: none; }
+
+    .sidebar-nav a {
+      display: block;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--corp-text);
+      text-decoration: none;
+      border-bottom: 1px solid #f0f0f0;
+      transition: background .15s;
+    }
+
+    .sidebar-nav a:hover {
+      background: var(--corp-blue-light);
+      color: var(--corp-blue);
+    }
+
+    .sidebar-stats {
+      padding: 16px;
+      border-top: 1px solid var(--corp-border);
+    }
+
+    .sidebar-stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #eee;
+    }
+
+    .sidebar-stat:last-child { border-bottom: none; }
+    .sidebar-stat strong { color: var(--corp-blue); }
+
+    /* Content panel */
+    .content { min-width: 0; }
+
+    .panel {
+      background: var(--corp-white);
+      border: 1px solid var(--corp-border);
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      background: linear-gradient(to right, var(--corp-blue-light), #fff);
+      padding: 14px 20px;
+      border-bottom: 2px solid var(--corp-blue);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-header .num {
+      background: var(--corp-blue);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .panel-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--corp-blue-dark);
+    }
+
+    .panel-body { padding: 20px; }
+
+    /* Notice boxes */
+    .notice {
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 2px;
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .notice-info {
+      background: var(--corp-blue-light);
+      border: 1px solid #91CAFF;
+      color: var(--corp-blue-dark);
+    }
+
+    .notice-warn {
+      background: #FFF7E6;
+      border: 1px solid #FFD591;
+      color: #AD6800;
+    }
+
+    .notice-danger {
+      background: #FFF1F0;
+      border: 1px solid #FFA39E;
+      color: var(--corp-red);
+    }
+
+    .notice-icon { font-size: 16px; flex-shrink: 0; }
+
+    /* Corp table */
+    .corp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .corp-table th {
+      background: #F5F5F5;
+      border: 1px solid var(--corp-border);
+      padding: 10px 12px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--corp-blue-dark);
+    }
+
+    .corp-table td {
+      border: 1px solid var(--corp-border);
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+
+    .corp-table tr:nth-child(even) td { background: #FAFAFA; }
+
+    .corp-table .center { text-align: center; }
+
+    /* Tag */
+    .corp-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 2px;
+      font-weight: 600;
+    }
+
+    .corp-tag-blue { background: var(--corp-blue-light); color: var(--corp-blue); border: 1px solid #91CAFF; }
+    .corp-tag-red { background: #FFF1F0; color: var(--corp-red); border: 1px solid #FFA39E; }
+    .corp-tag-green { background: #E8F8F0; color: var(--corp-green); border: 1px solid #95E0B8; }
+    .corp-tag-orange { background: #FFF7E6; color: var(--corp-orange); border: 1px solid #FFD591; }
+
+    /* Three col */
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    .info-box {
+      border: 1px solid var(--corp-border);
+      padding: 16px;
+      background: #FAFAFA;
+    }
+
+    .info-box h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--corp-blue);
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--corp-border);
+    }
+
+    .info-box p { font-size: 13px; color: var(--corp-muted); }
+
+    /* Flow */
+    .flow-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0;
+      padding: 16px;
+      background: #FAFAFA;
+      border: 1px solid var(--corp-border);
+      margin-bottom: 12px;
+    }
+
+    .flow-item {
+      padding: 6px 14px;
+      background: var(--corp-blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      position: relative;
+      margin-right: 20px;
+    }
+
+    .flow-item::after {
+      content: "▶";
+      position: absolute;
+      right: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--corp-blue);
+      font-size: 10px;
+    }
+
+    .flow-item:last-child::after { display: none; }
+
+    .flow-item.light {
+      background: var(--corp-blue-light);
+      color: var(--corp-blue);
+      border: 1px solid #91CAFF;
+    }
+
+    .flow-item.gray {
+      background: #E8E8E8;
+      color: #999;
+    }
+
+    .flow-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--corp-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Confirm */
+    .confirm-table td:first-child { width: 40px; text-align: center; }
+    .confirm-table input { width: 16px; height: 16px; accent-color: var(--corp-blue); cursor: pointer; }
+
+    .progress-wrap {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #F5F5F5;
+      border: 1px solid var(--corp-border);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #E0E0E0;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--corp-blue);
+      width: 0%;
+      transition: width .3s;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--corp-blue-dark);
+      color: rgba(255,255,255,.7);
+      padding: 24px;
+      text-align: center;
+      font-size: 12px;
+      margin-top: 24px;
+    }
+
+    .print-btn {
+      position: fixed;
+      bottom: 72px;
+      right: 24px;
+      background: var(--corp-blue);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-family: var(--font);
+      cursor: pointer;
+      border-radius: 2px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+      z-index: 40;
+    }
+
+    .print-btn:hover { background: var(--corp-blue-dark); }
+
+    @media print {
+      .top-bar, .main-nav, .sidebar, .print-btn { display: none; }
+      .page-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-showcase-style="corporate">
+
+<div class="top-bar">PRD v1.2 评审稿 · 产品需求汇报 · 2026年5月30日</div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">GEO</div>
+    <div class="header-title">智能 GEO 营销自动化管理系统</div>
+    <div class="header-sub">产品需求文档解读</div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <div class="main-nav-inner">
+    <a href="#sec1" class="active">产品概述</a>
+    <a href="#sec2">业务链路</a>
+    <a href="#sec3">产品边界</a>
+    <a href="#sec4">MVP 功能</a>
+    <a href="#sec5">分期计划</a>
+    <a href="#sec6">确认清单</a>
+  </div>
+</nav>
+
+<div class="banner">
+  <div class="banner-inner">
+    <div class="breadcrumb"><a href="index.html">首页</a> &gt; 产品需求汇报 &gt; PRD 解读</div>
+    <h1>智能 GEO 营销自动化管理系统 — 产品需求汇报</h1>
+    <p>本文档为 PRD 精简解读，用于管理层确认产品方向、交付范围与分期计划。GEO（生成式搜索引擎优化）帮助企业在 AI 搜索中被推荐至前 3–5 位。</p>
+    <div class="banner-tags">
+      <span class="banner-tag">B2B SaaS</span>
+      <span class="banner-tag">57 条用户故事</span>
+      <span class="banner-tag">10 个 MVP 模块</span>
+      <span class="banner-tag">3 期交付</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <aside class="sidebar">
+    <div class="sidebar-title">📋 快速导航</div>
+    <ul class="sidebar-nav">
+      <li><a href="#sec1">一、产品概述</a></li>
+      <li><a href="#sec2">二、业务链路</a></li>
+      <li><a href="#sec3">三、产品边界</a></li>
+      <li><a href="#sec4">四、MVP 功能</a></li>
+      <li><a href="#sec5">五、分期计划</a></li>
+      <li><a href="#sec6">六、确认清单</a></li>
+    </ul>
+    <div class="sidebar-stats">
+      <div class="sidebar-stat"><span>MVP 模块</span><strong>10</strong></div>
+      <div class="sidebar-stat"><span>首期周期</span><strong>8–10 周</strong></div>
+      <div class="sidebar-stat"><span>用户故事</span><strong>57</strong></div>
+      <div class="sidebar-stat"><span>分期阶段</span><strong>3</strong></div>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- Sec 1 -->
+    <section class="panel" id="sec1">
+      <div class="panel-header"><span class="num">一</span><h2>产品概述</h2></div>
+      <div class="panel-body">
+        <div class="notice notice-info">
+          <span class="notice-icon">ℹ️</span>
+          <div><strong>产品定位：</strong>「GEO 内容工厂 + 策略中台」— 核心做策略与内容生产，弱化媒体发布。计费以内容生产为准，非按排名效果付费。</div>
+        </div>
+        <div class="three-col">
+          <div class="info-box"><h4>直连商家</h4><p>以医疗行业为主，系统化完成 GEO 全流程，产出差异化可发布内容。</p></div>
+          <div class="info-box"><h4>GEO 服务公司</h4><p>多客户并行管理、团队协作、积分可控，对外展示统一产品品牌。</p></div>
+          <div class="info-box"><h4>平台方</h4><p>按内容生产量（积分）计费，线下签约后开通账号。</p></div>
+        </div>
+        <table class="corp-table" style="margin-top:16px">
+          <tr><th>租户类型</th><th>编码</th><th>说明</th></tr>
+          <tr><td class="center">直连商家</td><td class="center">MERCHANT</td><td>企业自用，工作区通常等于自身</td></tr>
+          <tr><td class="center">GEO 服务公司</td><td class="center">AGENCY</td><td>多终端客户独立工作区，数据隔离</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sec 2 -->
+    <section class="panel" id="sec2">
+      <div class="panel-header"><span class="num">二</span><h2>核心业务链路</h2></div>
+      <div class="panel-body">
+        <div class="flow-label">Phase 1 · MVP 核心链路（必跑通）</div>
+        <div class="flow-bar">
+          <span class="flow-item">客户建档</span>
+          <span class="flow-item">GEO 诊断</span>
+          <span class="flow-item">营销目标</span>
+          <span class="flow-item">发布策略</span>
+          <span class="flow-item">内容生产</span>
+          <span class="flow-item light">一键复制</span>
+          <span class="flow-item gray">自行发布</span>
+        </div>
+        <div class="flow-label">Phase 2 · 运营闭环</div>
+        <div class="flow-bar">
+          <span class="flow-item light">人工监测</span>
+          <span class="flow-item light">汇总报告</span>
+          <span class="flow-item light">负面预警</span>
+        </div>
+        <div class="flow-label">Phase 3 · 全能力（按商务推进）</div>
+        <div class="flow-bar">
+          <span class="flow-item gray">信源清洗</span>
+          <span class="flow-item gray">知识库</span>
+          <span class="flow-item gray">自动监测</span>
+          <span class="flow-item gray">幻觉纠错</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sec 3 -->
+    <section class="panel" id="sec3">
+      <div class="panel-header"><span class="num">三</span><h2>产品边界 — 明确「不做」</h2></div>
+      <div class="panel-body">
+        <div class="notice notice-danger">
+          <span class="notice-icon">⚠️</span>
+          <div><strong>重要提示：</strong>以下 6 条边界来自产品访谈确认，研发与交付不得越界。请管理层重点确认。</div>
+        </div>
+        <table class="corp-table">
+          <tr><th width="50">序号</th><th>边界原则</th><th>说明</th><th width="80">状态</th></tr>
+          <tr><td class="center">1</td><td><strong>不保证排名与流量</strong></td><td>不承诺第一名，流量分配由大模型决定</td><td class="center"><span class="corp-tag-red">不做</span></td></tr>
+          <tr><td class="center">2</td><td><strong>不对接媒体发布 API</strong></td><td>仅排版 + 一键复制，客户自行发布</td><td class="center"><span class="corp-tag-red">不做</span></td></tr>
+          <tr><td class="center">3</td><td><strong>不做发布确认闭环</strong></td><td>计费以内容生产为准</td><td class="center"><span class="corp-tag-red">不做</span></td></tr>
+          <tr><td class="center">4</td><td><strong>不做 AI 幻觉自动纠错</strong></td><td>仅记录负面并预警</td><td class="center"><span class="corp-tag-orange">v1 不做</span></td></tr>
+          <tr><td class="center">5</td><td><strong>v1 不做自动监测</strong></td><td>先人工录入</td><td class="center"><span class="corp-tag-orange">v1 不做</span></td></tr>
+          <tr><td class="center">6</td><td><strong>不支持白标定制</strong></td><td>仅展示产品名</td><td class="center"><span class="corp-tag-red">不做</span></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sec 4 -->
+    <section class="panel" id="sec4">
+      <div class="panel-header"><span class="num">四</span><h2>Phase 1 · MVP 功能清单</h2></div>
+      <div class="panel-body">
+        <div class="notice notice-warn">
+          <span class="notice-icon">📌</span>
+          <div><strong>首期交付：</strong>8–10 周，跑通「建档 → 报告 → 策略 → 内容 → 复制」完整闭环。</div>
+        </div>
+        <table class="corp-table">
+          <tr><th width="50">编号</th><th>模块名称</th><th>功能说明</th><th width="60">优先级</th></tr>
+          <tr><td class="center">A</td><td>租户与账号体系</td><td>多租户、邀请制、角色权限、工作区隔离</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+          <tr><td class="center">B</td><td>客户建档与 GEO 诊断</td><td>信息录入、AI 报告、PDF 导出、积分拦截</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+          <tr><td class="center">C</td><td>营销目标管理</td><td>从报告创建、多目标并行、状态流转</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+          <tr><td class="center">D</td><td><strong>发布策略制定 ⭐</strong></td><td>画像、场景痛点、模拟提问库、策略锁定</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+          <tr><td class="center">E</td><td><strong>内容生产 ⭐</strong></td><td>批量 Q&A、新闻稿、版本管理、医疗合规</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+          <tr><td class="center">F</td><td>媒体渠道与发布辅助</td><td>媒体库、排版预览、一键复制</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+          <tr><td class="center">I</td><td>积分与套餐</td><td>账户、充值、流水、余额拦截</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+          <tr><td class="center">J</td><td>工作台与品牌展示</td><td>Dashboard、快捷入口、产品品牌</td><td class="center"><span class="corp-tag-blue">P0</span></td></tr>
+        </table>
+        <table class="corp-table" style="margin-top:16px">
+          <tr><th colspan="4">积分消耗参考（运营可配置）</th></tr>
+          <tr><td class="center">GEO 报告</td><td class="center">200 点</td><td class="center">策略初稿</td><td class="center">150 点</td></tr>
+          <tr><td class="center">单条 Q&A</td><td class="center">10 点</td><td class="center">新闻稿</td><td class="center">30 点</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sec 5 -->
+    <section class="panel" id="sec5">
+      <div class="panel-header"><span class="num">五</span><h2>分期里程碑</h2></div>
+      <div class="panel-body">
+        <table class="corp-table">
+          <tr><th>阶段</th><th>周期</th><th>交付范围</th><th>验收标准</th></tr>
+          <tr>
+            <td class="center"><strong>Phase 1</strong><br>MVP Core</td>
+            <td class="center">8–10 周</td>
+            <td>模块 A–F + I + J</td>
+            <td><span class="corp-tag-green">✓ 跑通主链路</span></td>
+          </tr>
+          <tr>
+            <td class="center"><strong>Phase 2</strong><br>运营闭环</td>
+            <td class="center">4–6 周</td>
+            <td>G + H + 审核 + 安全</td>
+            <td><span class="corp-tag-green">✓ 监测 + 负面预警</span></td>
+          </tr>
+          <tr>
+            <td class="center"><strong>Phase 3</strong><br>全能力</td>
+            <td class="center">按商务</td>
+            <td>模块 K–Q（非 v1 必做）</td>
+            <td><span class="corp-tag-green">✓ 知识库 + 自动监测 POC</span></td>
+          </tr>
+        </table>
+        <div class="notice notice-info" style="margin-top:16px;margin-bottom:0">
+          <span class="notice-icon">💡</span>
+          <div>主要风险：大模型成本波动、AI 平台无公开监测 API、投标能力与 MVP 差距。商务需对齐分期验收预期。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sec 6 -->
+    <section class="panel" id="sec6">
+      <div class="panel-header"><span class="num">六</span><h2>管理层确认清单</h2></div>
+      <div class="panel-body">
+        <p style="font-size:13px;color:var(--corp-muted);margin-bottom:16px">请逐项勾选确认，表示同意按 PRD 执行。</p>
+        <table class="corp-table confirm-table" id="confirmList">
+          <tr><th width="40">确认</th><th>确认项</th><th>说明</th></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>产品定位</strong></td><td>GEO 内容工厂 + 策略中台，弱化媒体发布</td></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>产品边界</strong></td><td>不保证排名、不对接 API、不做发布闭环、v1 不做自动监测</td></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>Phase 1 范围</strong></td><td>8–10 周交付 10 个 MVP 模块</td></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>Phase 2 范围</strong></td><td>4–6 周补齐监测、负面预警、审核、安全</td></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>Phase 3 定位</strong></td><td>全能力按商务推进，非 v1 必做</td></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>商业模式</strong></td><td>月付积分套餐，按 AI 操作扣点，线下充值</td></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>品牌策略</strong></td><td>仅展示产品名，不支持白标 LOGO 定制</td></tr>
+          <tr onclick="toggleRow(this,event)"><td class="center"><input type="checkbox"></td><td><strong>目标客户</strong></td><td>首期医疗商家 + GEO 服务公司</td></tr>
+        </table>
+        <div class="progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>确认进度</span><span id="progressText">0 / 8</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-footer">
+  智能 GEO 营销自动化管理系统 · PRD v1.2 · 完整需求见 docs/PRD-智能GEO营销自动化管理系统.md
+</footer>
+
+<button class="print-btn" onclick="window.print()">🖨 打印 / 导出 PDF</button>
+
+<script src="showcase-nav.js"></script>
+<script>
+  function toggleRow(tr,e){if(e.target.tagName==='INPUT')return;const cb=tr.querySelector('input');cb.checked=!cb.checked;tr.style.opacity=cb.checked?'0.55':'1';updateProgress();}
+  document.querySelectorAll('.confirm-table input').forEach(cb=>{cb.addEventListener('change',()=>{cb.closest('tr').style.opacity=cb.checked?'0.55':'1';updateProgress();});});
+  function updateProgress(){const items=document.querySelectorAll('.confirm-table input');const n=[...items].filter(c=>c.checked).length;document.getElementById('progressText').textContent=`${n} / ${items.length}`;document.getElementById('progressFill').style.width=`${(n/items.length)*100}%`;}
+</script>
+</body>
+</html>
