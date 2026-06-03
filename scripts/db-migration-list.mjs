@@ -1,21 +1,30 @@
 #!/usr/bin/env node
 /**
- * 列出 SQLite 本地迁移对齐情况（对标 Supabase migration list 的 Local 列）。
- * 远端 Supabase 对齐请使用: pnpm db:migration:list:remote
+ * 列出 Turso 上已应用 / 待应用的 SQLite 迁移（supabase/migrations-sqlite/）。
+ * 远端 Supabase PG 对齐请使用: pnpm db:migration:list:remote
  */
 import fs from "node:fs";
 import path from "node:path";
-import Database from "better-sqlite3";
 import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+import { createClient } from "@libsql/client";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const sqliteMigrationsDir = path.join(repoRoot, "supabase", "migrations-sqlite");
 const pgMigrationsDir = path.join(repoRoot, "supabase", "migrations");
 
-const dbPath =
-  process.env.DATABASE_URL?.replace("file:", "") ??
-  path.join(repoRoot, "data", "demo.db");
+dotenv.config({ path: path.join(repoRoot, ".env.local") });
+dotenv.config({ path: path.join(repoRoot, ".env") });
+
+function requireEnv(name) {
+  const value = process.env[name];
+  if (!value) {
+    console.error(`Missing required env: ${name}`);
+    process.exit(1);
+  }
+  return value;
+}
 
 function listSqlFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -25,31 +34,35 @@ function listSqlFiles(dir) {
     .sort();
 }
 
-function getAppliedVersions(db) {
-  const table = db
-    .prepare(
-      "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'"
-    )
-    .get();
-  if (!table) return new Set();
-  const rows = db
-    .prepare("SELECT version FROM schema_migrations ORDER BY version")
-    .all();
-  return new Set(rows.map((r) => r.version));
+async function getAppliedVersions(client) {
+  const tableCheck = await client.execute(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'"
+  );
+  if (tableCheck.rows.length === 0) return new Set();
+
+  const result = await client.execute(
+    "SELECT version FROM schema_migrations ORDER BY version"
+  );
+  return new Set(result.rows.map((r) => String(r.version)));
 }
 
 const sqliteFiles = listSqlFiles(sqliteMigrationsDir);
 const pgFiles = listSqlFiles(pgMigrationsDir);
 const pgSet = new Set(pgFiles.map((f) => f.replace(/\.sql$/, "")));
 
+const client = createClient({
+  url: requireEnv("TURSO_DATABASE_URL"),
+  authToken: requireEnv("TURSO_AUTH_TOKEN"),
+});
+
 let applied = new Set();
-if (fs.existsSync(dbPath)) {
-  const db = new Database(dbPath, { readonly: true });
-  applied = getAppliedVersions(db);
-  db.close();
+try {
+  applied = await getAppliedVersions(client);
+} finally {
+  client.close();
 }
 
-console.log("SQLite 本地迁移（supabase/migrations-sqlite/）\n");
+console.log("Turso 迁移（supabase/migrations-sqlite/）\n");
 console.log("Applied | Version");
 console.log("--------|--------");
 
@@ -64,7 +77,9 @@ const pending = sqliteFiles.filter(
   (f) => !applied.has(f.replace(/\.sql$/, ""))
 );
 console.log("");
-console.log(`共 ${sqliteFiles.length} 个文件，已应用 ${applied.size}，待应用 ${pending.length}`);
+console.log(
+  `共 ${sqliteFiles.length} 个文件，已应用 ${applied.size}，待应用 ${pending.length}`
+);
 
 if (pgFiles.length !== sqliteFiles.length) {
   console.log(

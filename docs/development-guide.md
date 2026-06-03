@@ -10,14 +10,14 @@
 |---|---|
 | 产品名称 | 智赢 GEO 营销自动化管理系统 |
 | 定位 | 多租户 GEO 营销自动化 SaaS：客户档案 → GEO 诊断 → 策略 → 内容生产 → 监测与知识库 |
-| 当前形态 | 可本地运行的全栈 Demo，SQLite 本地库，目标部署 Supabase PostgreSQL |
+| 当前形态 | 全栈 SaaS Demo，数据库统一使用 Turso（libSQL），可部署 Vercel |
 | 开发地址 | `http://localhost:3000` |
 
 **技术栈**
 
 - **框架**：Next.js 16（App Router）、React 19、TypeScript
 - **UI**：Tailwind CSS 4、shadcn/ui、Recharts
-- **数据**：Drizzle ORM + better-sqlite3（本地）/ 预留 Supabase PG 迁移
+- **数据**：Drizzle ORM + Turso（`@libsql/client` / `drizzle-orm/libsql/web`）
 - **认证**：NextAuth v5（JWT Session）
 - **AI**：可切换 Mock / OpenAI（`AI_PROVIDER`）
 - **PDF**：`@react-pdf/renderer`
@@ -39,10 +39,9 @@
 # 1. 安装依赖（请在项目根目录手动执行）
 pnpm install
 
-# 2. 复制环境变量
-cp .env.example .env.local
+# 2. 安装 Turso CLI，创建开发库并复制 .env.example → .env.local（填入 TURSO_*、AUTH_SECRET）
 
-# 3. 应用数据库迁移
+# 3. 应用数据库迁移（写入 Turso 开发库）
 pnpm db:migrate
 
 # 4. 写入演示数据（租户、客户、报告、积分等）
@@ -61,9 +60,9 @@ pnpm dev
 | `pnpm dev` | 开发模式 |
 | `pnpm build` / `pnpm start` | 生产构建与启动 |
 | `pnpm lint` | ESLint |
-| `pnpm db:migrate` | 应用 SQLite 迁移 |
-| `pnpm db:seed` | 填充/增量更新演示数据 |
-| `pnpm db:studio` | Drizzle Studio 浏览本地库 |
+| `pnpm db:migrate` | 对当前 `TURSO_*` 库应用 migrations-sqlite |
+| `pnpm db:seed` | 填充/增量更新演示数据（写入当前 Turso 库） |
+| `pnpm db:studio` | Drizzle Studio 浏览 Turso |
 | `pnpm db:migration:new -- <name>` | 新建 PG + SQLite 迁移文件对 |
 
 数据库迁移细则见 [db-migrations.md](./db-migrations.md)。
@@ -75,23 +74,24 @@ pnpm dev
 `.env.example` 模板：
 
 ```env
-DATABASE_URL=file:./data/demo.db
+TURSO_DATABASE_URL=libsql://...
+TURSO_AUTH_TOKEN=eyJ...
 AUTH_SECRET=change-me-to-a-random-secret-at-least-32-chars
 AI_PROVIDER=mock
 # AI_PROVIDER=openai
 # OPENAI_API_KEY=sk-...
 # OPENAI_BASE_URL=https://api.openai.com/v1
-# OPENAI_MODEL=gpt-4o-mini
 ```
 
 | 变量 | 说明 |
 |---|---|
-| `DATABASE_URL` | SQLite 文件路径，默认 `data/demo.db` |
+| `TURSO_DATABASE_URL` | Turso 库 URL（`turso db show <name> --url`） |
+| `TURSO_AUTH_TOKEN` | Turso 访问令牌（`turso db tokens create <name>`） |
 | `AUTH_SECRET` | NextAuth JWT 签名密钥，至少 32 字符 |
 | `AI_PROVIDER` | `mock`（默认）或 `openai` |
 | `OPENAI_*` | 启用 OpenAI 时配置 |
 
-本地数据库文件位于 `data/demo.db`（已在 `.gitignore` 中忽略）。
+迁移与 seed 脚本会优先读取 `.env.local`。生产部署见 [deploy-vercel-turso.md](./deploy-vercel-turso.md)。
 
 ---
 
@@ -129,7 +129,7 @@ src/
 │   └── app-nav.ts          # 侧栏导航 + 面包屑 + 菜单权限过滤
 ├── db/
 │   ├── schema/             # Drizzle 表定义（与 migration 语义对齐）
-│   ├── migrate.ts          # 本地 SQLite 迁移执行器
+│   ├── migrate.ts          # Turso 迁移执行器（migrations-sqlite）
 │   ├── seed.ts             # 演示数据
 │   └── index.ts            # DB 连接
 ├── lib/
@@ -150,7 +150,7 @@ docs/
 
 supabase/
 ├── migrations/             # PostgreSQL DDL（Supabase 权威）
-└── migrations-sqlite/      # SQLite DDL（本地，与 PG 同名时间戳配对）
+└── migrations-sqlite/      # Turso / SQLite DDL（与 PG 同名时间戳配对）
 ```
 
 ---
@@ -365,7 +365,8 @@ export async function createSomething(input: { ... }) {
 
 | 文档 | 说明 |
 |---|---|
-| [db-migrations.md](./db-migrations.md) | 迁移目录、命令、Supabase 工作流 |
+| [db-migrations.md](./db-migrations.md) | 迁移目录与 Turso 命令 |
+| [deploy-vercel-turso.md](./deploy-vercel-turso.md) | Vercel + Turso 部署与 prod 初始化 |
 | [reference/PRD-智赢GEO营销自动化管理系统.md](./reference/PRD-智赢GEO营销自动化管理系统.md) | 产品需求与用户故事 |
 | [reference/系统沟通记录.md](./reference/系统沟通记录.md) | 产品访谈与决策背景 |
 | [reference/prd-解读示例/](./reference/prd-解读示例/) | PRD 可视化解读 HTML |
@@ -375,7 +376,7 @@ export async function createSomething(input: { ... }) {
 
 ## 15. 已知限制与后续方向
 
-- 本地 SQLite 与 Supabase PG **双轨维护**，生产切换需改 `src/db/index.ts` 驱动
+- `supabase/migrations/`（PostgreSQL）与 `migrations-sqlite/` 建议双轨维护；当前运行时仅使用 Turso
 - 邮件发送为日志模拟（`src/lib/email/send-invite.ts`），生产需接 SMTP/第三方
 - 部分能力为 UI + Mock 实现（外部集成同步、MFA 等），见 PRD 优先级
 - 直接输入 URL 访问无权限页面仍可能触发服务端错误；侧栏已按权限隐藏入口

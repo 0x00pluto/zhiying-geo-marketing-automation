@@ -1,11 +1,12 @@
 import { defineConfig } from "drizzle-kit";
 
-/** Drizzle Kit 仅用于 db:studio 浏览数据；DDL 见 supabase/migrations/ */
+/** Drizzle Kit 用于 db:studio；DDL 见 supabase/migrations-sqlite/ */
 export default defineConfig({
-  dialect: "sqlite",
+  dialect: "turso",
   schema: "./src/db/schema/index.ts",
   out: "./.drizzle-kit",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "file:./data/demo.db",
+    url: process.env.TURSO_DATABASE_URL!,
+    authToken: process.env.TURSO_AUTH_TOKEN,
   },
 });

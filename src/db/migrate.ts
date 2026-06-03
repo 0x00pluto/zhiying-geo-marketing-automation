@@ -1,18 +1,27 @@
-import "dotenv/config";
-import Database from "better-sqlite3";
+import dotenv from "dotenv";
+import { createClient, type Client } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
+
+dotenv.config({ path: ".env.local" });
+dotenv.config();
 
 const repoRoot = process.cwd();
 const migrationsDir = path.join(repoRoot, "supabase", "migrations-sqlite");
 
-const dbPath =
-  process.env.DATABASE_URL?.replace("file:", "") ??
-  path.join(repoRoot, "data", "demo.db");
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required env: ${name}`);
+  }
+  return value;
+}
 
-const dir = path.dirname(dbPath);
-if (!fs.existsSync(dir)) {
-  fs.mkdirSync(dir, { recursive: true });
+function createTursoClient(): Client {
+  return createClient({
+    url: requireEnv("TURSO_DATABASE_URL"),
+    authToken: requireEnv("TURSO_AUTH_TOKEN"),
+  });
 }
 
 function listMigrationFiles() {
@@ -34,8 +43,8 @@ function splitStatements(sql: string) {
     .filter(Boolean);
 }
 
-function ensureSchemaMigrations(db: Database.Database) {
-  db.exec(`
+async function ensureSchemaMigrations(client: Client) {
+  await client.execute(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
       version TEXT PRIMARY KEY NOT NULL,
       applied_at TEXT NOT NULL
@@ -43,133 +52,130 @@ function ensureSchemaMigrations(db: Database.Database) {
   `);
 }
 
-function getAppliedVersions(db: Database.Database) {
-  return new Set(
-    (
-      db
-        .prepare("SELECT version FROM schema_migrations ORDER BY version")
-        .all() as Array<{ version: string }>
-    ).map((r) => r.version)
+async function getAppliedVersions(client: Client) {
+  const result = await client.execute(
+    "SELECT version FROM schema_migrations ORDER BY version"
   );
+  return new Set(result.rows.map((r) => String(r.version)));
 }
 
-function columnExists(
-  db: Database.Database,
-  table: string,
-  column: string
-) {
-  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{
-    name: string;
-  }>;
-  return cols.some((c) => c.name === column);
+async function columnExists(client: Client, table: string, column: string) {
+  const result = await client.execute(`PRAGMA table_info(${table})`);
+  return result.rows.some((r) => String(r.name) === column);
 }
 
-function tableExists(db: Database.Database, table: string) {
-  return !!db
-    .prepare(
-      "SELECT name FROM sqlite_master WHERE type='table' AND name=?"
-    )
-    .get(table);
+async function tableExists(client: Client, table: string) {
+  const result = await client.execute({
+    sql: "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+    args: [table],
+  });
+  return result.rows.length > 0;
 }
 
 /** 按库内真实结构判断哪些 migration 已生效，避免「只引导、不执行」 */
-function migrationsAlreadyApplied(
-  db: Database.Database,
-  version: string
-) {
+async function migrationsAlreadyApplied(client: Client, version: string) {
   if (version.endsWith("initial_schema")) {
-    return tableExists(db, "tenants");
+    return tableExists(client, "tenants");
   }
   if (version.endsWith("p0_features")) {
     return (
-      columnExists(db, "tenants", "package_plan") &&
-      columnExists(db, "contents", "suggested_channel_ids") &&
-      tableExists(db, "client_attachments")
+      (await columnExists(client, "tenants", "package_plan")) &&
+      (await columnExists(client, "contents", "suggested_channel_ids")) &&
+      (await tableExists(client, "client_attachments"))
     );
   }
   return false;
 }
 
 /** 从旧 Drizzle 迁移或已有表结构引导到新版本追踪，避免重复建表 */
-function bootstrapExistingDatabase(
-  db: Database.Database,
+async function bootstrapExistingDatabase(
+  client: Client,
   migrationFiles: string[]
 ) {
-  const applied = getAppliedVersions(db);
+  const applied = await getAppliedVersions(client);
   if (applied.size > 0) return;
 
-  const hasTenants = tableExists(db, "tenants");
-  const hasDrizzle = tableExists(db, "__drizzle_migrations");
+  const hasTenants = await tableExists(client, "tenants");
+  const hasDrizzle = await tableExists(client, "__drizzle_migrations");
 
   if (!hasTenants && !hasDrizzle) return;
 
   const ts = new Date().toISOString();
-  const insert = db.prepare(
-    "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)"
+  const toInsert: string[] = [];
+
+  for (const file of migrationFiles) {
+    const version = file.replace(/\.sql$/, "");
+    if (await migrationsAlreadyApplied(client, version)) {
+      toInsert.push(version);
+    }
+  }
+
+  if (toInsert.length === 0) return;
+
+  await client.batch(
+    toInsert.map((version) => ({
+      sql: "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
+      args: [version, ts],
+    })),
+    "write"
   );
 
-  const bootstrap = db.transaction(() => {
-    for (const file of migrationFiles) {
-      const version = file.replace(/\.sql$/, "");
-      if (migrationsAlreadyApplied(db, version)) {
-        insert.run(version, ts);
-      }
-    }
-  });
-
-  bootstrap();
-  const count = getAppliedVersions(db).size;
-  if (count > 0) {
-    console.log(`已从现有数据库引导 schema_migrations（${count} 条）。`);
-  }
+  console.log(`已从现有数据库引导 schema_migrations（${toInsert.length} 条）。`);
 }
 
-function applyMigration(db: Database.Database, fileName: string) {
+async function applyMigration(client: Client, fileName: string) {
   const filePath = path.join(migrationsDir, fileName);
   const sql = fs.readFileSync(filePath, "utf8");
   const statements = splitStatements(sql);
   const version = fileName.replace(/\.sql$/, "");
   const appliedAt = new Date().toISOString();
 
-  const run = db.transaction(() => {
-    for (const statement of statements) {
-      db.exec(statement);
-    }
-    db.prepare(
-      "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)"
-    ).run(version, appliedAt);
-  });
+  await client.batch(
+    [
+      ...statements.map((statement) => ({ sql: statement })),
+      {
+        sql: "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
+        args: [version, appliedAt],
+      },
+    ],
+    "write"
+  );
 
-  run();
   console.log(`Applied: ${version}`);
 }
 
-const sqlite = new Database(dbPath);
-sqlite.pragma("journal_mode = WAL");
+async function main() {
+  const client = createTursoClient();
 
-ensureSchemaMigrations(sqlite);
-const migrationFiles = listMigrationFiles();
-bootstrapExistingDatabase(sqlite, migrationFiles);
+  await ensureSchemaMigrations(client);
+  const migrationFiles = listMigrationFiles();
+  await bootstrapExistingDatabase(client, migrationFiles);
 
-const applied = getAppliedVersions(sqlite);
-const pending = migrationFiles.filter(
-  (f) => !applied.has(f.replace(/\.sql$/, ""))
-);
+  const applied = await getAppliedVersions(client);
+  const pending = migrationFiles.filter(
+    (f) => !applied.has(f.replace(/\.sql$/, ""))
+  );
 
-if (pending.length === 0) {
-  console.log("Migrations up to date.");
-  sqlite.close();
-  process.exit(0);
-}
-
-sqlite.pragma("foreign_keys = OFF");
-try {
-  for (const file of pending) {
-    applyMigration(sqlite, file);
+  if (pending.length === 0) {
+    console.log("Migrations up to date.");
+    client.close();
+    return;
   }
-} finally {
-  sqlite.pragma("foreign_keys = ON");
-  sqlite.close();
+
+  await client.execute("PRAGMA foreign_keys = OFF");
+  try {
+    for (const file of pending) {
+      await applyMigration(client, file);
+    }
+  } finally {
+    await client.execute("PRAGMA foreign_keys = ON");
+    client.close();
+  }
+
+  console.log(`Migrations completed (${pending.length} applied).`);
 }
 
-console.log(`Migrations completed (${pending.length} applied).`);
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -1,4 +1,7 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
+dotenv.config();
 import { hash } from "bcryptjs";
 import { eq, and, isNull } from "drizzle-orm";
 import { db } from "./index";

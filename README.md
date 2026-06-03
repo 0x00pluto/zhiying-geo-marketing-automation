@@ -4,13 +4,27 @@
 
 ## 技术栈
 
-Next.js 16 · React 19 · TypeScript · Drizzle ORM · SQLite（本地）/ Supabase PostgreSQL · NextAuth
+Next.js 16 · React 19 · TypeScript · Drizzle ORM · Turso (libSQL) · NextAuth · Vercel
 
 ## 快速开始
 
 ```bash
 pnpm install
-cp .env.example .env.local   # 修改 AUTH_SECRET
+```
+
+1. 安装 [Turso CLI](https://docs.turso.tech/cli) 并登录，创建开发库（建议与生产分开）：
+
+```bash
+turso auth login
+turso db create zhiying-geo-dev
+turso db show zhiying-geo-dev --url
+turso db tokens create zhiying-geo-dev
+```
+
+2. 配置环境变量并初始化数据库：
+
+```bash
+cp .env.example .env.local   # 填入 TURSO_* 与 AUTH_SECRET
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
@@ -29,5 +43,6 @@ pnpm dev
 ## 文档
 
 - [开发指引](./docs/development-guide.md)
+- [Vercel + Turso 部署](./docs/deploy-vercel-turso.md)
 - [数据库迁移](./docs/db-migrations.md)
 - [产品 PRD](./docs/reference/PRD-智赢GEO营销自动化管理系统.md)

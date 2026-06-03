@@ -1,21 +1,37 @@
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { drizzle } from "drizzle-orm/libsql/web";
+import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
-import path from "path";
-import fs from "fs";
 
-const dbPath =
-  process.env.DATABASE_URL?.replace("file:", "") ??
-  path.join(process.cwd(), "data", "demo.db");
-
-const dir = path.dirname(dbPath);
-if (!fs.existsSync(dir)) {
-  fs.mkdirSync(dir, { recursive: true });
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required env: ${name}`);
+  }
+  return value;
 }
 
-const sqlite = new Database(dbPath);
-sqlite.pragma("journal_mode = WAL");
-sqlite.pragma("foreign_keys = ON");
+let instance: LibSQLDatabase<typeof schema> | null = null;
 
-export const db = drizzle(sqlite, { schema });
-export type Db = typeof db;
+function getDb(): LibSQLDatabase<typeof schema> {
+  if (!instance) {
+    instance = drizzle({
+      connection: {
+        url: requireEnv("TURSO_DATABASE_URL"),
+        authToken: requireEnv("TURSO_AUTH_TOKEN"),
+      },
+      schema,
+    });
+  }
+  return instance;
+}
+
+/** 延迟连接 Turso，避免在未配置 TURSO_* 时于 import 阶段抛错 */
+export const db = new Proxy({} as LibSQLDatabase<typeof schema>, {
+  get(_target, prop, receiver) {
+    const real = getDb();
+    const value = Reflect.get(real, prop, receiver);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
+
+export type Db = LibSQLDatabase<typeof schema>;

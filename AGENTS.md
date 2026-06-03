@@ -6,6 +6,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Database migrations
 
-- DDL 权威来源：`supabase/migrations/`（PostgreSQL / Supabase）与 `supabase/migrations-sqlite/`（本地 SQLite，同名时间戳配对）。
-- 新建迁移：`pnpm db:migration:new -- <name>`；本地应用：`pnpm db:migrate`。
+- DDL 权威来源（运行时）：`supabase/migrations-sqlite/`（Turso）；可选 PG 配对见 `supabase/migrations/`。
+- 新建迁移：`pnpm db:migration:new -- <name>`；应用至 Turso：`pnpm db:migrate`（需 `TURSO_*`）。
 - 详见 `docs/db-migrations.md`。
