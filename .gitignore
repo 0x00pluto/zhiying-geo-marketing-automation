@@ -96,3 +96,13 @@ temp/
 *.db-shm
 
 .cursor/
+
+# 软著申请材料（本地生成，不纳入版本控制）
+.soft-reg/
+docs/soft-copyright/
+scripts/extract-manual-chapters.mjs
+scripts/generate-source-doc-xml.mjs
+scripts/insert-screenshots.mjs
+scripts/rebuild-user-manual.mjs
+scripts/soft-copyright-source.mjs
+scripts/upload-source-to-feishu.mjs

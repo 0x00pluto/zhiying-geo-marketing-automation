@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zhiying GEO Marketing Automation
 
-## Getting Started
+智赢 GEO 营销自动化管理系统 — 多租户 B2B SaaS，面向生成式搜索引擎优化（GEO）的内容生产与策略管理。
 
-First, run the development server:
+## 技术栈
+
+Next.js 16 · React 19 · TypeScript · Drizzle ORM · SQLite（本地）/ Supabase PostgreSQL · NextAuth
+
+## 快速开始
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # 修改 AUTH_SECRET
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+访问 http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 演示账号
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 角色 | 邮箱 | 密码 |
+|------|------|------|
+| 平台管理员 | admin@geo-platform.com | admin123 |
+| 租户管理员 | agency@demo.com | demo123 |
+| 商家租户 | merchant@demo.com | demo123 |
 
-## Learn More
+## 文档
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [开发指引](./docs/development-guide.md)
+- [数据库迁移](./docs/db-migrations.md)
+- [产品 PRD](./docs/reference/PRD-智赢GEO营销自动化管理系统.md)

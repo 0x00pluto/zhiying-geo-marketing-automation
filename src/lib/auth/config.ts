@@ -2,7 +2,6 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
 import { users, memberships } from "@/db/schema";
 import { parseRoles } from "@/lib/rbac/permissions";
 import { authConfig } from "./auth.config";
@@ -20,6 +19,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const password = credentials?.password as string;
         if (!email || !password) return null;
 
+        const { db } = await import("@/db");
         const [user] = await db
           .select()
           .from(users)
